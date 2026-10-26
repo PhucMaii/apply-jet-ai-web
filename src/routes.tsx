@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react"
 import { Navigate, Route, Routes } from "react-router-dom"
 import { AppLayout } from "@/components/layout/app-layout"
+import { AdminRoute } from "@/components/layout/admin-route"
 import { ProtectedRoute } from "@/components/layout/protected-route"
 import { useAuth } from "@/context/auth-context"
 import { ROUTES } from "@/lib/constants"
@@ -20,6 +21,9 @@ import { BlogPage } from "@/pages/blog-page"
 import { BlogCategoryPage } from "@/pages/blog-category-page"
 import { BlogPostPage } from "@/pages/blog-post-page"
 import { AuthCallbackPage } from "@/pages/auth-callback-page"
+import { AdminOutreachLayout } from "@/pages/admin-outreach-layout"
+import { AdminRedditOverviewPage } from "@/pages/admin-reddit-overview-page"
+import { AdminRedditQueuePage } from "@/pages/admin-reddit-queue-page"
 
 function JobsRoute() {
 	const { user, isLoading } = useAuth()
@@ -103,6 +107,17 @@ export function AppRoutes() {
 					</ProtectedRoute>
 				}
 			/>
+			<Route
+				path={ROUTES.adminRedditPosts}
+				element={
+					<AdminRoute>
+						<AdminOutreachLayout />
+					</AdminRoute>
+				}
+			>
+				<Route index element={<AdminRedditOverviewPage />} />
+				<Route path="queue" element={<AdminRedditQueuePage />} />
+			</Route>
 			<Route
 				path="/dashboard"
 				element={<Navigate to={ROUTES.applications} replace />}

@@ -8,7 +8,8 @@
 		"build": "tsc -b && vite build",
 		"lint": "eslint .",
 		"preview": "vite preview",
-		"generate": "npx supabase gen types typescript --project-id hlptevoushowyonkfrqv --schema public > src/types/database.ts"
+		"generate": "npx supabase gen types typescript --project-id hlptevoushowyonkfrqv --schema public > src/types/database.ts",
+		"seed": "tsx scripts/seed.ts"
 	},
 	"dependencies": {
 		"@fingerprintjs/fingerprintjs": "^5.2.0",
@@ -22,6 +23,7 @@
 		"@tanstack/react-query": "^5.100.11",
 		"@types/lodash": "^4.17.24",
 		"@types/three": "^0.183.1",
+		"apify-client": "^2.25.0",
 		"class-variance-authority": "^0.7.1",
 		"clsx": "^2.1.1",
 		"date-fns": "^4.4.0",
@@ -45,11 +47,13 @@
 		"@types/react": "^19.2.14",
 		"@types/react-dom": "^19.2.3",
 		"@vitejs/plugin-react": "^6.0.1",
+		"dotenv": "^18.0.9",
 		"eslint": "^9.39.4",
 		"eslint-plugin-react-hooks": "^7.0.1",
 		"eslint-plugin-react-refresh": "^0.5.2",
 		"globals": "^17.4.0",
 		"tailwindcss": "^4.2.2",
+		"tsx": "^4.23.15",
 		"typescript": "~5.9.3",
 		"typescript-eslint": "^8.57.0",
 		"vite": "^8.0.1"

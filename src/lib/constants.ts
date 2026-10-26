@@ -29,6 +29,8 @@ export const ROUTES = {
 	blog: "/blog",
 	blogCategory: "/blog/category/:categorySlug",
 	blogPost: "/blog/:slug",
+	adminRedditPosts: "/admin/reddit-posts",
+	adminRedditQueue: "/admin/reddit-posts/queue",
 } as const
 
 export function applicationDetailPath(applicationId: string) {
@@ -43,10 +45,12 @@ export function blogCategoryPath(categorySlug: string) {
 	return `/blog/category/${categorySlug}`
 }
 
-/** Supabase Edge Function names for Stripe billing */
+/** Supabase Edge Function names */
 export const EDGE_FUNCTIONS = {
 	stripeCheckout: "stripe-checkout",
 	stripeCustomerPortal: "stripe-customer-portal",
+	fetchRedditPosts: "fetch-reddit-posts",
+	draftReply: "draft-reply",
 } as const
 
 export const SUPPORT_EMAIL = "support@applyjetai.com"

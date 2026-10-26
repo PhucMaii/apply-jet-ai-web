@@ -30,6 +30,7 @@ export function emptyProfileRow(id: string, authEmail: string): UserProfileRow {
 		plan_type: null,
 		onboarding_tour_status: null,
 		onboarding_current_step: null,
+		is_admin: null,
 		created_at: new Date().toISOString(),
 	}
 }

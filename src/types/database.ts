@@ -590,6 +590,146 @@ export type Database = {
           },
         ]
       }
+      reddit_posts: {
+        Row: {
+          id: number
+          post_id: string
+          subreddit: string
+          post_type: string
+          status: string
+          title: string
+          author: string | null
+          score: number
+          upvote_ratio: number | null
+          num_comments: number
+          created_at: string | null
+          edited_at: string | null
+          created_utc: number | null
+          permalink: string | null
+          url: string | null
+          selftext: string | null
+          domain: string | null
+          is_self: boolean
+          over_18: boolean
+          spoiler: boolean
+          stickied: boolean
+          locked: boolean
+          num_crossposts: number
+          subreddit_subscribers: number | null
+          raw: Json | null
+          post_category: string | null
+          first_seen_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: never
+          post_id: string
+          subreddit: string
+          post_type?: string
+          status?: string
+          title: string
+          author?: string | null
+          score?: number
+          upvote_ratio?: number | null
+          num_comments?: number
+          created_at?: string | null
+          edited_at?: string | null
+          created_utc?: number | null
+          permalink?: string | null
+          url?: string | null
+          selftext?: string | null
+          domain?: string | null
+          is_self?: boolean
+          over_18?: boolean
+          spoiler?: boolean
+          stickied?: boolean
+          locked?: boolean
+          num_crossposts?: number
+          subreddit_subscribers?: number | null
+          raw?: Json | null
+          post_category?: string | null
+          first_seen_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: never
+          post_id?: string
+          subreddit?: string
+          post_type?: string
+          status?: string
+          title?: string
+          author?: string | null
+          score?: number
+          upvote_ratio?: number | null
+          num_comments?: number
+          created_at?: string | null
+          edited_at?: string | null
+          created_utc?: number | null
+          permalink?: string | null
+          url?: string | null
+          selftext?: string | null
+          domain?: string | null
+          is_self?: boolean
+          over_18?: boolean
+          spoiler?: boolean
+          stickied?: boolean
+          locked?: boolean
+          num_crossposts?: number
+          subreddit_subscribers?: number | null
+          raw?: Json | null
+          post_category?: string | null
+          first_seen_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      reddit_reply: {
+        Row: {
+          id: number
+          post_id: string
+          post_intent: Database["public"]["Enums"]["reddit_reply_post_intent"]
+          is_career_related: boolean
+          mentioned_apply_jet: boolean
+          reply: string
+          reasoning_note: string
+          status: Database["public"]["Enums"]["reddit_reply_status"]
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: never
+          post_id: string
+          post_intent: Database["public"]["Enums"]["reddit_reply_post_intent"]
+          is_career_related?: boolean
+          mentioned_apply_jet?: boolean
+          reply: string
+          reasoning_note?: string
+          status?: Database["public"]["Enums"]["reddit_reply_status"]
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: never
+          post_id?: string
+          post_intent?: Database["public"]["Enums"]["reddit_reply_post_intent"]
+          is_career_related?: boolean
+          mentioned_apply_jet?: boolean
+          reply?: string
+          reasoning_note?: string
+          status?: Database["public"]["Enums"]["reddit_reply_status"]
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reddit_reply_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "reddit_posts"
+            referencedColumns: ["post_id"]
+          },
+        ]
+      }
       pgwp_tracker: {
         Row: {
           created_at: string
@@ -1144,6 +1284,7 @@ export type Database = {
           province: string | null
           summary: string | null
           target_role: string | null
+          is_admin: boolean | null
         }
         Insert: {
           address_line1?: string | null
@@ -1165,6 +1306,7 @@ export type Database = {
           province?: string | null
           summary?: string | null
           target_role?: string | null
+          is_admin?: boolean | null
         }
         Update: {
           address_line1?: string | null
@@ -1186,6 +1328,7 @@ export type Database = {
           province?: string | null
           summary?: string | null
           target_role?: string | null
+          is_admin?: boolean | null
         }
         Relationships: []
       }
@@ -1233,6 +1376,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      is_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       claim_due_companies: {
         Args: { p_ats: string; p_batch?: number }
         Returns: {
@@ -1324,6 +1471,21 @@ export type Database = {
         | "publications"
         | "custom"
       app_resume_status: "draft" | "downloaded"
+      reddit_reply_post_intent:
+        | "asking_advice"
+        | "resume_review"
+        | "decision_help"
+        | "scam_check"
+        | "rant"
+        | "distress"
+        | "rejection_story"
+        | "success_story"
+        | "discussion"
+        | "humor"
+        | "news_reaction"
+        | "self_promo"
+        | "other"
+      reddit_reply_status: "draft" | "replied"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1479,6 +1641,22 @@ export const Constants = {
         "custom",
       ],
       app_resume_status: ["draft", "downloaded"],
+      reddit_reply_post_intent: [
+        "asking_advice",
+        "resume_review",
+        "decision_help",
+        "scam_check",
+        "rant",
+        "distress",
+        "rejection_story",
+        "success_story",
+        "discussion",
+        "humor",
+        "news_reaction",
+        "self_promo",
+        "other",
+      ],
+      reddit_reply_status: ["draft", "replied"],
     },
   },
 } as const

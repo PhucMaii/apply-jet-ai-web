@@ -191,3 +191,23 @@
 	}
 }
 
+/* Standalone Reddit outreach dashboard (separate from ApplyJet product theme) */
+.outreach-shell {
+	--outreach-canvas: #f4f1ea;
+	--outreach-panel: #ffffff;
+	--outreach-sunken: #f7f5f1;
+	--outreach-border: #e8e4db;
+	--outreach-ink: #1c1917;
+	--outreach-muted: #78716c;
+	--outreach-accent: #ea580c;
+	--outreach-accent-ink: #c2410c;
+	--outreach-accent-soft: #ffedd5;
+	--outreach-shadow: 0 1px 2px rgb(28 25 23 / 0.04),
+		0 8px 24px -12px rgb(28 25 23 / 0.12);
+	font-family: var(--font-sans);
+}
+
+.outreach-shell .font-display {
+	font-family: var(--font-display);
+}
+
