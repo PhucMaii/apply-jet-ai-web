@@ -730,6 +730,89 @@ export type Database = {
           },
         ]
       }
+      reddit_marketing_week: {
+        Row: {
+          id: number
+          week_start: string
+          status: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: never
+          week_start: string
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: never
+          week_start?: string
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      reddit_marketing_post: {
+        Row: {
+          id: number
+          week_id: number
+          slot: string
+          theme: string
+          lesson_slug: string | null
+          title: string
+          body: string
+          subreddit: string
+          subreddit_note: string
+          status: string
+          quality_note: string
+          permalink: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: never
+          week_id: number
+          slot: string
+          theme: string
+          lesson_slug?: string | null
+          title?: string
+          body?: string
+          subreddit?: string
+          subreddit_note?: string
+          status?: string
+          quality_note?: string
+          permalink?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: never
+          week_id?: number
+          slot?: string
+          theme?: string
+          lesson_slug?: string | null
+          title?: string
+          body?: string
+          subreddit?: string
+          subreddit_note?: string
+          status?: string
+          quality_note?: string
+          permalink?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reddit_marketing_post_week_id_fkey"
+            columns: ["week_id"]
+            isOneToOne: false
+            referencedRelation: "reddit_marketing_week"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pgwp_tracker: {
         Row: {
           created_at: string
@@ -1376,6 +1459,93 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      blog_keyword_counts: {
+        Args: {
+          p_field: string
+          p_keywords: string[]
+          p_region?: string
+          p_segment: string
+          p_since: string
+          p_until: string
+        }
+        Returns: {
+          keyword: string
+          posting_count: number
+          sample_size: number
+        }[]
+      }
+      blog_list_jobs: {
+        Args: {
+          p_company_slugs?: string[]
+          p_keyword?: string
+          p_limit?: number
+          p_location?: string
+          p_order?: string
+          p_region?: string
+          p_segment: string
+          p_since: string
+          p_status?: string
+          p_title_keyword?: string
+          p_until?: string
+        }
+        Returns: {
+          apply_url: string
+          closed_at: string
+          company_name: string
+          company_slug: string
+          description_html: string
+          id: number
+          listed_at: string
+          location: string
+          title: string
+        }[]
+      }
+      blog_posting_count: {
+        Args: {
+          p_region?: string
+          p_segment: string
+          p_since: string
+          p_until?: string
+        }
+        Returns: number
+      }
+      blog_segment_counts: {
+        Args: { p_region?: string; p_since: string; p_until?: string }
+        Returns: {
+          all_count: number
+          entry_level_count: number
+          internship_count: number
+          remote_count: number
+        }[]
+      }
+      blog_top_companies: {
+        Args: {
+          p_limit?: number
+          p_region?: string
+          p_segment: string
+          p_since: string
+          p_until?: string
+        }
+        Returns: {
+          company_name: string
+          company_slug: string
+          posting_count: number
+          sample_titles: string[]
+        }[]
+      }
+      blog_top_locations: {
+        Args: {
+          p_limit?: number
+          p_region?: string
+          p_segment: string
+          p_since: string
+          p_until?: string
+        }
+        Returns: {
+          location: string
+          posting_count: number
+        }[]
+      }
       is_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean

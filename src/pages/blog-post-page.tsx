@@ -5,17 +5,16 @@ import { BlogAuthorByline } from "@/components/blog/blog-author-byline"
 import { BlogCategoryChip } from "@/components/blog/blog-category-nav"
 import { BlogPageShell } from "@/components/blog/blog-page-shell"
 import { BlogPostCard } from "@/components/blog/blog-post-card"
-import { LandingSignupLink } from "@/components/landing/landing-signup-link"
-import { Button } from "@/components/ui/button"
+import { BlogSignupCta } from "@/components/blog/blog-signup-cta"
 import {
 	getBlogPostBySlug,
 	getBlogPostCategory,
 	getRelatedBlogPosts,
 } from "@/lib/blog"
 import { ROUTES, blogCategoryPath } from "@/lib/constants"
-import { LANDING_PRIMARY_CTA_BUTTON_CLASS } from "@/lib/landing-copy"
+import { mapBlogPostToJsonLd } from "@/lib/blog/structured-data"
 import { useDocumentMeta } from "@/lib/use-document-meta"
-import { cn } from "@/lib/utils"
+import { useJsonLd } from "@/lib/use-json-ld"
 
 function formatBlogDate(isoDate: string): string {
 	const [year, month, day] = isoDate.split("-").map(Number)
@@ -36,7 +35,10 @@ export function BlogPostPage() {
 		title: post?.seoTitle ?? "Blog | ApplyJet",
 		description:
 			post?.seoDescription ?? "Guides for job seekers.",
+		image: post?.coverImage,
+		type: post ? "article" : "website",
 	})
+	useJsonLd(post ? mapBlogPostToJsonLd(post) : null)
 
 	if (!post) {
 		return <Navigate to={ROUTES.blog} replace />
@@ -109,36 +111,7 @@ export function BlogPostPage() {
 				) : null}
 			</article>
 
-			<aside
-				className={cn(
-					"mt-14 rounded-xl border border-landing-primary/25 bg-gradient-to-br",
-					"from-landing-primary/10 via-landing-paper to-landing-sand/50 p-6 sm:p-8",
-				)}
-			>
-				<p className="text-sm font-semibold uppercase tracking-wider text-landing-primary">
-					Next step
-				</p>
-				<h2 className="mt-2 font-display text-2xl font-semibold text-landing-ink">
-					Build a resume that fits the job—free
-				</h2>
-				<p className="mt-2 max-w-xl text-sm leading-relaxed text-landing-muted">
-					Score your resume live against a job description, tailor your
-					bullets, and apply with a stronger packet.
-				</p>
-				<Button
-					size="lg"
-					surface="light"
-					className={cn("mt-5", LANDING_PRIMARY_CTA_BUTTON_CLASS)}
-					asChild
-				>
-					<LandingSignupLink
-						location="blog_post"
-						label="Build your resume free"
-					>
-						Build your resume free
-					</LandingSignupLink>
-				</Button>
-			</aside>
+			<BlogSignupCta location="blog_post" />
 
 			{related.length > 0 ? (
 				<section className="mt-14" aria-labelledby="related-heading">

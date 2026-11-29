@@ -7,6 +7,7 @@ import {
 } from "react"
 import type { KeyboardEvent } from "react"
 import { Loader2 } from "lucide-react"
+import { useNavigate, useParams } from "react-router-dom"
 import { JobDetailPanel } from "@/components/jobs/job-detail-panel"
 import { JobFeedCard } from "@/components/jobs/job-feed-card"
 import { JobsEmptyState } from "@/components/jobs/jobs-empty-state"
@@ -19,10 +20,12 @@ import {
 import { AppPageHeader } from "@/components/layout/app-page-header"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/context/auth-context"
+import { useJobById } from "@/hooks/use-job-by-id"
 import { useJobsFeed } from "@/hooks/use-jobs-feed"
 import { useUserGeoLocation } from "@/hooks/use-user-geo-location"
 import { useUserTargetRole } from "@/hooks/use-user-target-role"
 import { APP_PAGE_CONTAINER } from "@/lib/app-nav"
+import { jobDetailPath, ROUTES } from "@/lib/constants"
 import {
 	JOBS_COPY,
 	type JobPostedWithin,
@@ -30,9 +33,23 @@ import {
 } from "@/lib/jobs-copy"
 import { geoLocationFilterValue } from "@/lib/jobs-geo"
 import { JOBS_THEME } from "@/lib/jobs-theme"
+import { PAGE_META } from "@/lib/page-meta"
+import { useDocumentMeta } from "@/lib/use-document-meta"
 import { cn } from "@/lib/utils"
 
+function parseJobIdParam(raw: string | undefined): number | null {
+	if (!raw) return null
+	const value = Number(raw)
+	if (!Number.isFinite(value) || value <= 0) return null
+	return Math.trunc(value)
+}
+
 export function JobsPage() {
+	const navigate = useNavigate()
+	useDocumentMeta(PAGE_META.jobs)
+	const { jobId: jobIdParam } = useParams<{ jobId?: string }>()
+	const paramJobId = parseJobIdParam(jobIdParam)
+
 	const { user, isLoading: isAuthLoading } = useAuth()
 	const {
 		data: targetRole = null,
@@ -48,10 +65,6 @@ export function JobsPage() {
 	const [locationOverride, setLocationOverride] = useState<string | null>(null)
 	const [postedWithin, setPostedWithin] = useState<JobPostedWithin>("any")
 	const [sort, setSort] = useState<JobSort>("relevant")
-	const [selectedIdOverride, setSelectedIdOverride] = useState<number | null>(
-		null,
-	)
-	const [mobileShowDetail, setMobileShowDetail] = useState(false)
 
 	const filtersReady =
 		!isAuthLoading &&
@@ -84,16 +97,26 @@ export function JobsPage() {
 		enabled: filtersReady,
 	})
 
+	const jobFromFeed = useMemo(() => {
+		if (paramJobId == null) return null
+		return jobs.find((job) => job.id === paramJobId) ?? null
+	}, [jobs, paramJobId])
+
+	const needsJobFetch =
+		paramJobId != null && !jobFromFeed && filtersReady && !loading
+
+	const { data: fetchedJob = null, isLoading: isLoadingFetchedJob } =
+		useJobById(paramJobId, needsJobFetch)
+
 	const selectedJob = useMemo(() => {
-		if (!jobs.length) return null
-		if (
-			selectedIdOverride != null &&
-			jobs.some((job) => job.id === selectedIdOverride)
-		) {
-			return jobs.find((job) => job.id === selectedIdOverride) ?? null
+		if (paramJobId != null) {
+			return jobFromFeed ?? fetchedJob ?? null
 		}
 		return jobs[0] ?? null
-	}, [jobs, selectedIdOverride])
+	}, [fetchedJob, jobFromFeed, jobs, paramJobId])
+
+	/** Mobile list vs detail: URL with job id opens the detail pane. */
+	const mobileShowDetail = paramJobId != null
 
 	const hasActiveFilters = useMemo(
 		() =>
@@ -104,41 +127,42 @@ export function JobsPage() {
 		[locationQuery, postedWithin, sort, titleQuery],
 	)
 
-	const resetSelection = useCallback(() => {
-		setSelectedIdOverride(null)
-		setMobileShowDetail(false)
-	}, [])
+	const clearJobSelection = useCallback(() => {
+		if (paramJobId != null) {
+			navigate(ROUTES.jobs, { replace: true })
+		}
+	}, [navigate, paramJobId])
 
 	const handleTitleChange = useCallback(
 		(value: string) => {
 			setTitleOverride(value)
-			resetSelection()
+			clearJobSelection()
 		},
-		[resetSelection],
+		[clearJobSelection],
 	)
 
 	const handleLocationChange = useCallback(
 		(value: string) => {
 			setLocationOverride(value)
-			resetSelection()
+			clearJobSelection()
 		},
-		[resetSelection],
+		[clearJobSelection],
 	)
 
 	const handlePostedWithinChange = useCallback(
 		(value: JobPostedWithin) => {
 			setPostedWithin(value)
-			resetSelection()
+			clearJobSelection()
 		},
-		[resetSelection],
+		[clearJobSelection],
 	)
 
 	const handleSortChange = useCallback(
 		(value: JobSort) => {
 			setSort(value)
-			resetSelection()
+			clearJobSelection()
 		},
-		[resetSelection],
+		[clearJobSelection],
 	)
 
 	const handleClearFilters = useCallback(() => {
@@ -146,22 +170,17 @@ export function JobsPage() {
 		setLocationOverride("")
 		setPostedWithin("any")
 		setSort("relevant")
-		resetSelection()
-	}, [resetSelection])
-
-	const handleSelectJob = useCallback((jobId: number) => {
-		setSelectedIdOverride(jobId)
-		setMobileShowDetail(true)
-	}, [])
+		clearJobSelection()
+	}, [clearJobSelection])
 
 	const handleBack = useCallback(() => {
-		setMobileShowDetail(false)
+		navigate(ROUTES.jobs)
 		const jobId = selectedJob?.id
 		if (jobId == null) return
 		requestAnimationFrame(() => {
 			document.getElementById(`job-option-${jobId}`)?.focus()
 		})
-	}, [selectedJob?.id])
+	}, [navigate, selectedJob?.id])
 
 	const handleListKeyDown = useCallback(
 		(event: KeyboardEvent<HTMLDivElement>) => {
@@ -185,12 +204,12 @@ export function JobsPage() {
 
 			const next = jobs[nextIndex]
 			if (!next) return
-			setSelectedIdOverride(next.id)
+			navigate(jobDetailPath(next.id), { replace: true })
 			const option = document.getElementById(`job-option-${next.id}`)
 			option?.scrollIntoView({ block: "nearest" })
 			if (option instanceof HTMLElement) option.focus()
 		},
-		[jobs, selectedJob?.id],
+		[jobs, navigate, selectedJob?.id],
 	)
 
 	useEffect(() => {
@@ -203,6 +222,9 @@ export function JobsPage() {
 	const isInitialLoading = jobs.length === 0 && (!filtersReady || loading)
 	const isUpdating = loading && jobs.length > 0
 	const showEmpty = !isInitialLoading && jobs.length === 0
+	const isDetailLoading =
+		isInitialLoading ||
+		(paramJobId != null && !selectedJob && (loading || isLoadingFetchedJob))
 
 	const feed = (
 		<div className="mt-5 flex flex-col gap-4">
@@ -224,7 +246,7 @@ export function JobsPage() {
 				/>
 			</div>
 
-			{showEmpty ? (
+			{showEmpty && !paramJobId ? (
 				<JobsEmptyState
 					hasActiveFilters={hasActiveFilters}
 					onClearFilters={handleClearFilters}
@@ -264,18 +286,29 @@ export function JobsPage() {
 						>
 							{isInitialLoading ? (
 								<JobsListSkeleton />
+							) : showEmpty ? (
+								<div className="p-4">
+									<JobsEmptyState
+										hasActiveFilters={hasActiveFilters}
+										onClearFilters={handleClearFilters}
+										message={loadError}
+									/>
+								</div>
 							) : (
 								jobs.map((job) => (
 									<JobFeedCard
 										key={job.id}
 										job={job}
-										isSelected={selectedJob?.id === job.id}
-										onSelect={handleSelectJob}
+										isSelected={
+											paramJobId != null
+												? job.id === paramJobId
+												: job.id === selectedJob?.id
+										}
 									/>
 								))
 							)}
 						</div>
-						{hasMore && !isInitialLoading ? (
+						{hasMore && !isInitialLoading && !showEmpty ? (
 							<div className="shrink-0 border-t border-hairline p-3">
 								<Button
 									type="button"
@@ -303,7 +336,7 @@ export function JobsPage() {
 							!mobileShowDetail && "max-lg:hidden",
 						)}
 					>
-						{isInitialLoading ? (
+						{isDetailLoading ? (
 							<JobDetailSkeleton />
 						) : (
 							<JobDetailPanel

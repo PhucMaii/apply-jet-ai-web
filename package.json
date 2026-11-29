@@ -5,7 +5,8 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
-		"build": "tsc -b && vite build",
+		"build": "tsc -b && vite build && npm run sitemap",
+		"sitemap": "tsx --tsconfig tsconfig.app.json tools/generate-sitemap.ts",
 		"lint": "eslint .",
 		"preview": "vite preview",
 		"generate": "npx supabase gen types typescript --project-id hlptevoushowyonkfrqv --schema public > src/types/database.ts",

@@ -21,6 +21,7 @@ export const ROUTES = {
 	applicationCreate: "/applications/new",
 	applicationDetail: "/applications/:applicationId",
 	jobs: "/jobs",
+	jobDetail: "/jobs/:jobId",
 	profile: "/profile",
 	privacy: "/privacy",
 	terms: "/terms",
@@ -28,13 +29,21 @@ export const ROUTES = {
 	adsLanding: "/lp/ads",
 	blog: "/blog",
 	blogCategory: "/blog/category/:categorySlug",
+	blogHiring: "/blog/hiring",
+	blogHiringPage: "/blog/hiring/:hiringSlug",
+	blogHiringCityPage: "/blog/hiring/:hiringSlug/:citySlug",
 	blogPost: "/blog/:slug",
 	adminRedditPosts: "/admin/reddit-posts",
 	adminRedditQueue: "/admin/reddit-posts/queue",
+	adminRedditContent: "/admin/reddit-posts/content",
 } as const
 
 export function applicationDetailPath(applicationId: string) {
 	return `/applications/${applicationId}`
+}
+
+export function jobDetailPath(jobId: number | string) {
+	return `/jobs/${jobId}`
 }
 
 export function blogPostPath(slug: string) {
@@ -45,12 +54,21 @@ export function blogCategoryPath(categorySlug: string) {
 	return `/blog/category/${categorySlug}`
 }
 
+export function blogHiringPath(hiringSlug: string) {
+	return `/blog/hiring/${hiringSlug}`
+}
+
+export function blogHiringCityPath(hiringSlug: string, citySlug: string) {
+	return `/blog/hiring/${hiringSlug}/${citySlug}`
+}
+
 /** Supabase Edge Function names */
 export const EDGE_FUNCTIONS = {
 	stripeCheckout: "stripe-checkout",
 	stripeCustomerPortal: "stripe-customer-portal",
 	fetchRedditPosts: "fetch-reddit-posts",
 	draftReply: "draft-reply",
+	generateRedditMarketingWeek: "generate-reddit-marketing-week",
 } as const
 
 export const SUPPORT_EMAIL = "support@applyjetai.com"
@@ -60,6 +78,15 @@ export const LINKS = {
 	contactMail: `mailto:${SUPPORT_EMAIL}`,
 } as const
 
+/** Production origin — used for canonical URLs, og:url and the sitemap. */
+export const SITE_URL = "https://applyjetai.com"
+
+export const SITE_NAME = "ApplyJet"
+
+/** 1200×630 social share image — `public/og-default.jpg` */
+export const DEFAULT_OG_IMAGE = "/og-default.jpg"
+
+/** Default (homepage) title + description; mirrors `index.html`. */
 export const META = {
 	title: "ApplyJet — Find Jobs, Tailor Your Resume, Apply Faster",
 	description:

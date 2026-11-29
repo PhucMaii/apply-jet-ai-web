@@ -12,6 +12,8 @@ import { SiteHeader } from "@/components/layout/site-header"
 import { Button } from "@/components/ui/button"
 import { APP_NAME, LINKS, ROUTES, SUPPORT_EMAIL } from "@/lib/constants"
 import { cn } from "@/lib/utils"
+import { PAGE_META } from "@/lib/page-meta"
+import { useDocumentMeta } from "@/lib/use-document-meta"
 
 const SUPPORT_CARDS = [
 	{
@@ -61,6 +63,8 @@ const SUPPORT_CARDS = [
 ] as const
 
 export function SupportPage() {
+	useDocumentMeta(PAGE_META.support)
+
 	return (
 		<MarketingPageShell className="flex flex-col">
 			<SiteHeader />

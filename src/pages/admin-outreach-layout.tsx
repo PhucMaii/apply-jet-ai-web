@@ -21,7 +21,9 @@ function OutreachLayoutInner() {
 	const activeNav =
 		location.pathname === ROUTES.adminRedditQueue
 			? OUTREACH_NAV.queue
-			: OUTREACH_NAV.overview
+			: location.pathname === ROUTES.adminRedditContent
+				? OUTREACH_NAV.content
+				: OUTREACH_NAV.overview
 
 	const isRefreshing =
 		posts.isRefreshing || statuses.isRefreshing || stats.isRefreshing

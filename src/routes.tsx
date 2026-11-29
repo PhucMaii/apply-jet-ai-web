@@ -20,8 +20,11 @@ import { SupportPage } from "@/pages/support-page"
 import { BlogPage } from "@/pages/blog-page"
 import { BlogCategoryPage } from "@/pages/blog-category-page"
 import { BlogPostPage } from "@/pages/blog-post-page"
+import { BlogHiringIndexPage } from "@/pages/blog-hiring-index-page"
+import { BlogHiringPage } from "@/pages/blog-hiring-page"
 import { AuthCallbackPage } from "@/pages/auth-callback-page"
 import { AdminOutreachLayout } from "@/pages/admin-outreach-layout"
+import { AdminRedditContentPage } from "@/pages/admin-reddit-content-page"
 import { AdminRedditOverviewPage } from "@/pages/admin-reddit-overview-page"
 import { AdminRedditQueuePage } from "@/pages/admin-reddit-queue-page"
 
@@ -65,6 +68,9 @@ export function AppRoutes() {
 			<Route path={ROUTES.support} element={<SupportPage />} />
 			<Route path={ROUTES.blog} element={<BlogPage />} />
 			<Route path={ROUTES.blogCategory} element={<BlogCategoryPage />} />
+			<Route path={ROUTES.blogHiring} element={<BlogHiringIndexPage />} />
+			<Route path={ROUTES.blogHiringPage} element={<BlogHiringPage />} />
+			<Route path={ROUTES.blogHiringCityPage} element={<BlogHiringPage />} />
 			<Route path={ROUTES.blogPost} element={<BlogPostPage />} />
 			<Route
 				path={ROUTES.applications}
@@ -97,6 +103,7 @@ export function AppRoutes() {
 				}
 			/>
 			<Route path={ROUTES.jobs} element={<JobsRoute />} />
+			<Route path={ROUTES.jobDetail} element={<JobsRoute />} />
 			<Route
 				path={ROUTES.profile}
 				element={
@@ -117,6 +124,7 @@ export function AppRoutes() {
 			>
 				<Route index element={<AdminRedditOverviewPage />} />
 				<Route path="queue" element={<AdminRedditQueuePage />} />
+				<Route path="content" element={<AdminRedditContentPage />} />
 			</Route>
 			<Route
 				path="/dashboard"

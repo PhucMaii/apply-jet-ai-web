@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { NavLink } from "react-router-dom"
 import {
+	CalendarDays,
 	HelpCircle,
 	LayoutDashboard,
 	ListOrdered,
@@ -35,6 +36,13 @@ const NAV_ITEMS = [
 		label: OUTREACH_COPY.queue,
 		href: OUTREACH_NAV_HREF[OUTREACH_NAV.queue],
 		icon: ListOrdered,
+		end: false,
+	},
+	{
+		key: OUTREACH_NAV.content,
+		label: OUTREACH_COPY.content,
+		href: OUTREACH_NAV_HREF[OUTREACH_NAV.content],
+		icon: CalendarDays,
 		end: false,
 	},
 ] as const

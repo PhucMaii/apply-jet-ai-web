@@ -14,6 +14,8 @@ import {
 } from "@/lib/auth-oauth"
 import { APP_NAME, ROUTES } from "@/lib/constants"
 import { supabase } from "@/lib/supabase"
+import { PAGE_META } from "@/lib/page-meta"
+import { useDocumentMeta } from "@/lib/use-document-meta"
 
 export function LoginPage() {
 	const { user, isLoading, isConfigured } = useAuth()
@@ -26,6 +28,7 @@ export function LoginPage() {
 	const [pending, setPending] = useState(false)
 	const [email, setEmail] = useState("")
 	const [password, setPassword] = useState("")
+	useDocumentMeta(PAGE_META.login)
 
 	if (!isConfigured) {
 		return (

@@ -16,6 +16,8 @@ import {
 import { APP_NAME, ROUTES } from "@/lib/constants"
 import { trackSignupCompleted, trackSignupStarted } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
+import { PAGE_META } from "@/lib/page-meta"
+import { useDocumentMeta } from "@/lib/use-document-meta"
 import { useUser } from "../../hooks/useUser"
 
 export function SignupPage() {
@@ -30,6 +32,7 @@ export function SignupPage() {
 	const [lastName, setLastName] = useState("")
 	const [email, setEmail] = useState("")
 	const [password, setPassword] = useState("")
+	useDocumentMeta(PAGE_META.signup)
 
 	useEffect(() => {
 		trackSignupStarted({ source: "signup_page" })

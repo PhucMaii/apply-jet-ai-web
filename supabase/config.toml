@@ -219,3 +219,9 @@ entrypoint = "./functions/draft-reply/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/draft-reply/*.html" ]
+
+[functions.generate-reddit-marketing-week]
+enabled = true
+verify_jwt = true
+import_map = "./functions/generate-reddit-marketing-week/deno.json"
+entrypoint = "./functions/generate-reddit-marketing-week/index.ts"

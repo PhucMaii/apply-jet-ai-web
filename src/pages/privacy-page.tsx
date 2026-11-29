@@ -1,8 +1,12 @@
 import { SiteFooter } from "@/components/layout/site-footer"
 import { SiteHeader } from "@/components/layout/site-header"
 import { LINKS, SUPPORT_EMAIL } from "@/lib/constants"
+import { PAGE_META } from "@/lib/page-meta"
+import { useDocumentMeta } from "@/lib/use-document-meta"
 
 export function PrivacyPage() {
+	useDocumentMeta(PAGE_META.privacy)
+
 	return (
 		<div className="relative z-10 flex min-h-screen flex-col">
 			<SiteHeader />

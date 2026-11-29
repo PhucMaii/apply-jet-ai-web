@@ -1,6 +1,8 @@
 import { Clock3, MapPin } from "lucide-react"
+import { NavLink } from "react-router-dom"
 import { ApplicationCompanyMark } from "@/components/applications/application-company-mark"
 import { Badge } from "@/components/ui/badge"
+import { jobDetailPath } from "@/lib/constants"
 import { formatJobClicksLabel } from "@/lib/job-clicks"
 import { JOBS_COPY } from "@/lib/jobs-copy"
 import {
@@ -14,10 +16,9 @@ import { cn } from "@/lib/utils"
 interface JobFeedCardProps {
 	job: JobFeedItem
 	isSelected: boolean
-	onSelect: (jobId: number) => void
 }
 
-export function JobFeedCard({ job, isSelected, onSelect }: JobFeedCardProps) {
+export function JobFeedCard({ job, isSelected }: JobFeedCardProps) {
 	const companyName = job.companies?.name?.trim() || JOBS_COPY.companyFallback
 	const location = job.location?.trim()
 	const fresh = isFreshJob(job.posted_at)
@@ -25,13 +26,12 @@ export function JobFeedCard({ job, isSelected, onSelect }: JobFeedCardProps) {
 	const clicksLabel = formatJobClicksLabel(job.clicks)
 
 	return (
-		<button
-			type="button"
+		<NavLink
 			id={`job-option-${job.id}`}
-			onClick={() => onSelect(job.id)}
+			to={jobDetailPath(job.id)}
 			aria-current={isSelected ? "true" : undefined}
 			className={cn(
-				"relative w-full border-b border-hairline px-4 py-3.5 text-left transition-colors",
+				"relative block w-full border-b border-hairline px-4 py-3.5 text-left transition-colors",
 				"hover:bg-surface-sunken/70",
 				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40",
 				isSelected && "bg-brand-soft/80 hover:bg-brand-soft",
@@ -84,6 +84,6 @@ export function JobFeedCard({ job, isSelected, onSelect }: JobFeedCardProps) {
 					) : null}
 				</div>
 			</div>
-		</button>
+		</NavLink>
 	)
 }

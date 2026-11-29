@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { useLandingCopy } from "@/context/landing-copy-context"
 import { useLandingJobsPreview } from "@/hooks/use-landing-jobs-preview"
-import { ROUTES } from "@/lib/constants"
+import { jobDetailPath, ROUTES } from "@/lib/constants"
 import { JOBS_COPY } from "@/lib/jobs-copy"
 import {
 	companyInitials,
@@ -169,7 +169,7 @@ export function JobsPreviewSection() {
 											}}
 										>
 											<Link
-												to={ROUTES.jobs}
+												to={jobDetailPath(job.id)}
 												className={cn(
 													"group flex h-full flex-col rounded-2xl border border-landing-border p-6",
 													"outline-none transition-[border-color,background-color] duration-200",

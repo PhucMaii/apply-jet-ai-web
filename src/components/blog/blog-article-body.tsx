@@ -1,3 +1,4 @@
+import { BlogInlineText } from "@/components/blog/blog-inline-text"
 import type { BlogBlock } from "@/lib/blog/types"
 import { cn } from "@/lib/utils"
 
@@ -18,7 +19,7 @@ export function BlogArticleBody({ blocks, className }: BlogArticleBodyProps) {
 							key={key}
 							className="text-base leading-relaxed text-landing-ink/90 sm:text-[1.05rem] sm:leading-relaxed"
 						>
-							{block.text}
+							<BlogInlineText text={block.text} />
 						</p>
 					)
 				}
@@ -56,7 +57,7 @@ export function BlogArticleBody({ blocks, className }: BlogArticleBodyProps) {
 						>
 							{block.items.map((item) => (
 								<li key={item} className="pl-1">
-									{item}
+									<BlogInlineText text={item} />
 								</li>
 							))}
 						</ListTag>
@@ -80,7 +81,7 @@ export function BlogArticleBody({ blocks, className }: BlogArticleBodyProps) {
 									block.title && "mt-1.5",
 								)}
 							>
-								{block.text}
+								<BlogInlineText text={block.text} />
 							</p>
 						</aside>
 					)

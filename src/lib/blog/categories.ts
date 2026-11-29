@@ -3,7 +3,6 @@ import {
 	type BlogCategory,
 	type BlogCategorySlug,
 } from "@/lib/blog/types"
-import { FEATURES } from "@/lib/features"
 
 export const BLOG_CATEGORIES: readonly BlogCategory[] = [
 	{
@@ -61,31 +60,49 @@ export const BLOG_CATEGORIES: readonly BlogCategory[] = [
 			"Compare ApplyJet AI, Simplify, and Teal for resume building, job tracking, and job search workflows.",
 		icon: "scale",
 	},
+	{
+		slug: BLOG_CATEGORY_SLUG.jobSearch,
+		name: "Job Search Strategy",
+		shortName: "Job Search",
+		description:
+			"How to apply in a tough market: volume vs quality, spotting fake and ghost jobs, and getting past 'entry-level, 3 years required'.",
+		seoTitle: "Job Search Strategy for a Tough Market | ApplyJet Blog",
+		seoDescription:
+			"Practical job search strategy: how many jobs to apply to, how to spot fake job postings and ghost jobs, and what still works when the market is tight.",
+		icon: "compass",
+	},
+	{
+		slug: BLOG_CATEGORY_SLUG.resumeTailoring,
+		name: "Resume Tailoring",
+		shortName: "Tailoring",
+		description:
+			"Step-by-step guides to tailoring your resume to each job description—fast, honest, and without keyword stuffing.",
+		seoTitle: "How to Tailor Your Resume to Every Job | ApplyJet Blog",
+		seoDescription:
+			"Learn to tailor your resume to a job description in minutes: mirror the right keywords, rewrite bullets with results, and use AI without sounding generic.",
+		icon: "target",
+	},
+	{
+		slug: BLOG_CATEGORY_SLUG.aiHiring,
+		name: "AI in Hiring",
+		shortName: "AI in Hiring",
+		description:
+			"How recruiters and HR teams use AI to screen, interview and rank candidates—and how to show up well on the other side.",
+		seoTitle: "AI in Hiring: How Recruiters Use AI Now | ApplyJet Blog",
+		seoDescription:
+			"How AI resume screening, AI interviews and recruiter tools work in 2026, what the rules say, and how job seekers can prepare without gaming the system.",
+		icon: "sparkles",
+	},
 ] as const
 
-const HIDDEN_WHEN_GENERIC = new Set<BlogCategorySlug>([
-	BLOG_CATEGORY_SLUG.pgwpGuide,
-	BLOG_CATEGORY_SLUG.canadaJobMarket,
-	BLOG_CATEGORY_SLUG.techRecruiters,
-])
-
-export function getVisibleBlogCategories(): BlogCategory[] {
-	return BLOG_CATEGORIES.filter(
-		(category) => FEATURES.pgwp || !HIDDEN_WHEN_GENERIC.has(category.slug),
-	)
+export function getAllBlogCategories(): BlogCategory[] {
+	return [...BLOG_CATEGORIES]
 }
 
 export function getBlogCategory(slug: string): BlogCategory | undefined {
-	const category = BLOG_CATEGORIES.find((entry) => entry.slug === slug)
-	if (!category) return undefined
-	if (!FEATURES.pgwp && HIDDEN_WHEN_GENERIC.has(category.slug)) {
-		return undefined
-	}
-	return category
+	return BLOG_CATEGORIES.find((category) => category.slug === slug)
 }
 
 export function isBlogCategorySlug(slug: string): slug is BlogCategorySlug {
-	return getVisibleBlogCategories().some(
-		(category) => category.slug === slug,
-	)
+	return BLOG_CATEGORIES.some((category) => category.slug === slug)
 }

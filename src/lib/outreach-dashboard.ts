@@ -11,6 +11,7 @@ export const OUTREACH = {
 export const OUTREACH_NAV = {
 	overview: "overview",
 	queue: "queue",
+	content: "content",
 } as const
 
 export type OutreachNavKey = (typeof OUTREACH_NAV)[keyof typeof OUTREACH_NAV]
@@ -18,6 +19,7 @@ export type OutreachNavKey = (typeof OUTREACH_NAV)[keyof typeof OUTREACH_NAV]
 export const OUTREACH_NAV_HREF = {
 	[OUTREACH_NAV.overview]: ROUTES.adminRedditPosts,
 	[OUTREACH_NAV.queue]: ROUTES.adminRedditQueue,
+	[OUTREACH_NAV.content]: ROUTES.adminRedditContent,
 } as const
 
 export const REPLY_STATUS_FILTER = {
@@ -49,6 +51,25 @@ export const OUTREACH_COPY = {
 	reload: "Refresh",
 	overview: "Overview",
 	queue: "Queue",
+	content: "Content",
+	contentTitle: "Reddit content",
+	contentSubtitle:
+		"Paste-ready Mon / Wed / Fri / Sun posts. Regenerates each week.",
+	contentGenerate: "Generate this week",
+	contentRegenerate: "Regenerate unposted",
+	contentGenerating: "Writing…",
+	contentEmpty: "No plan for this week yet",
+	contentEmptyHint:
+		"Generate four paste-ready posts from hiring data and story lessons.",
+	contentCopyTitle: "Copy title",
+	contentCopyBody: "Copy body",
+	contentCopied: "Copied",
+	contentMarkPosted: "Mark posted",
+	contentSave: "Save edits",
+	contentSaved: "Saved",
+	contentPermalink: "Permalink (optional)",
+	contentRulesNote:
+		"Wed/Fri: no links, no ApplyJet. Sunday: promo on r/ApplyJetAI only. Quality over volume.",
 	statsPosts: "Posts fetched",
 	statsDrafts: "Drafts created",
 	statsReplied: "Marked replied",

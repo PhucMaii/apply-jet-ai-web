@@ -17,7 +17,11 @@ import { Button } from "@/components/ui/button"
 import { useAuth } from "@/context/auth-context"
 import { useApplicationForJob } from "@/hooks/use-application-for-job"
 import { useCreateTailoredApplication } from "@/hooks/use-create-tailored-application"
-import { applicationDetailPath, ROUTES } from "@/lib/constants"
+import {
+	applicationDetailPath,
+	jobDetailPath,
+	ROUTES,
+} from "@/lib/constants"
 import {
 	formatJobClicksLabel,
 	hasTrackedJobApplyClick,
@@ -299,7 +303,7 @@ export function JobDetailPanel({
 			<JobsSignupModal
 				isOpen={isSignupOpen}
 				onClose={() => setIsSignupOpen(false)}
-				returnTo={ROUTES.jobs}
+				returnTo={job ? jobDetailPath(job.id) : ROUTES.jobs}
 			/>
 		</div>
 	)

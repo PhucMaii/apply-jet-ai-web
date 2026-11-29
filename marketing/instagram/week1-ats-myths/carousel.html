@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ATS Myths Carousel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&display=block" rel="stylesheet" />
+<style>
+	:root {
+		--paper: #fafaf8;
+		--sand: #f3f0e8;
+		--ink: #1a1a2e;
+		--muted: #5c5c6b;
+		--subtle: #8b8b98;
+		--border: #e8e6e1;
+		--brand: #4f46e5;
+		--brand-deep: #312e81;
+		--brand-soft: #eef0fd;
+		--gold: #c9a96e;
+		--false: #b4232c;
+		--false-bg: #fbe9ea;
+		--partly: #9a5b00;
+		--partly-bg: #fbf0dc;
+		--ok: #1f7a4d;
+	}
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+	html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--paper); }
+	body { font-family: "DM Sans", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+	.slide { display: none; position: relative; width: 1080px; height: 1350px; padding: 96px 96px 0; flex-direction: column; }
+	.slide.active { display: flex; }
+
+	/* chrome */
+	.top { display: flex; justify-content: space-between; align-items: center; font-size: 26px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--subtle); }
+	.footer { position: absolute; left: 96px; right: 96px; bottom: 72px; display: flex; justify-content: space-between; align-items: center; font-size: 26px; color: var(--muted); }
+	.brandmark { display: flex; align-items: center; gap: 16px; font-weight: 600; color: var(--ink); font-size: 28px; }
+	.brandmark svg { width: 52px; height: 52px; }
+	.swipe { display: flex; align-items: center; gap: 12px; font-weight: 600; color: var(--brand); }
+	.swipe svg { width: 34px; height: 34px; }
+
+	/* cover */
+	.cover { background: var(--brand-deep); color: #fff; }
+	.cover .top { color: rgba(255,255,255,.55); }
+	.cover .footer, .cover .brandmark { color: rgba(255,255,255,.85); }
+	.cover .swipe { color: #fff; }
+	.cover h1 { margin-top: 150px; font-family: "Fraunces", serif; font-weight: 500; font-size: 128px; line-height: 1.0; letter-spacing: -.025em; }
+	.cover h1 em { font-style: italic; color: var(--gold); }
+	.cover .sub { margin-top: 56px; font-size: 40px; line-height: 1.4; color: rgba(255,255,255,.78); max-width: 800px; }
+	.cover .count { position: absolute; right: 70px; top: 300px; font-family: "Fraunces", serif; font-size: 560px; font-weight: 500; line-height: 1; color: rgba(255,255,255,.06); }
+
+	.cover .tease { margin-top: 96px; display: flex; flex-wrap: wrap; gap: 16px; max-width: 860px; }
+	.cover .tease span { padding: 12px 22px; border-radius: 999px; font-size: 24px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border: 2px solid rgba(255,255,255,.18); }
+	.cover .tease .t-false { color: #ffb4b8; }
+	.cover .tease .t-partly { color: #f5d39a; }
+
+	/* myth slides */
+	.label { margin-top: 110px; font-size: 28px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--subtle); }
+	.myth { margin-top: 24px; font-family: "Fraunces", serif; font-weight: 500; font-size: 74px; line-height: 1.08; letter-spacing: -.02em; color: var(--ink); }
+	.myth .q { color: var(--subtle); }
+	.verdict { margin-top: 48px; align-self: flex-start; display: inline-flex; align-items: center; gap: 14px; padding: 16px 28px; border-radius: 999px; font-size: 28px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+	.verdict.false { background: var(--false-bg); color: var(--false); }
+	.verdict.partly { background: var(--partly-bg); color: var(--partly); }
+	.verdict .dot { width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
+	.fact { margin-top: 48px; font-size: 40px; line-height: 1.45; color: var(--ink); }
+	.fact b { font-weight: 700; }
+	.fact .k { color: var(--muted); font-weight: 600; }
+	.do { margin-top: auto; margin-bottom: 190px; padding: 36px 44px; border-radius: 28px; background: var(--brand-soft); display: flex; gap: 28px; align-items: flex-start; }
+	.do svg { flex: none; width: 48px; height: 48px; margin-top: 2px; }
+	.do p { font-size: 36px; line-height: 1.38; font-weight: 600; color: var(--brand-deep); }
+	.do p span { display: block; font-size: 24px; letter-spacing: .14em; text-transform: uppercase; color: var(--brand); margin-bottom: 8px; font-weight: 700; }
+
+	/* checklist */
+	.checklist h2 { margin-top: 110px; font-family: "Fraunces", serif; font-weight: 500; font-size: 88px; line-height: 1.04; letter-spacing: -.02em; }
+	.checklist h2 em { font-style: italic; color: var(--brand); }
+	.checklist ul { list-style: none; margin-top: 64px; display: flex; flex-direction: column; gap: 30px; }
+	.checklist li { display: flex; gap: 26px; align-items: flex-start; font-size: 36px; line-height: 1.38; padding-bottom: 30px; border-bottom: 2px solid var(--border); }
+	.checklist li:last-child { border-bottom: 0; }
+	.checklist li svg { flex: none; width: 44px; height: 44px; margin-top: 2px; }
+	.checklist li b { font-weight: 700; }
+
+	/* cta */
+	.cta { background: var(--brand); color: #fff; }
+	.cta .top { color: rgba(255,255,255,.6); }
+	.cta h2 { margin-top: 150px; font-family: "Fraunces", serif; font-weight: 500; font-size: 112px; line-height: 1.02; letter-spacing: -.025em; }
+	.cta h2 em { font-style: italic; color: #fde9c4; }
+	.cta .body { margin-top: 52px; font-size: 40px; line-height: 1.45; color: rgba(255,255,255,.86); max-width: 860px; }
+	.cta .pill { margin-top: 64px; align-self: flex-start; display: inline-flex; align-items: center; gap: 16px; background: #fff; color: var(--brand-deep); font-weight: 700; font-size: 36px; padding: 26px 44px; border-radius: 999px; }
+	.cta .note { margin-top: 26px; font-size: 28px; color: rgba(255,255,255,.7); }
+	.cta .footer, .cta .brandmark { color: rgba(255,255,255,.9); }
+	.cta .ask { color: #fff; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<template id="mark"><svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="48" fill="#312E81"/><path d="M62 138 100 68l38 70-38-16z" fill="#EEF2FF"/><rect x="94" y="122" width="12" height="30" fill="#EEF2FF"/></svg></template>
+<template id="mark-light"><svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="48" fill="#EEF2FF"/><path d="M62 138 100 68l38 70-38-16z" fill="#312E81"/><rect x="94" y="122" width="12" height="30" fill="#312E81"/></svg></template>
+<template id="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></template>
+<template id="check"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#4f46e5"/><path d="m7 12.5 3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></template>
+
+<!-- 1. Cover -->
+<section class="slide cover" data-light>
+	<div class="top"><span>ATS myths vs facts</span><span>01 / 10</span></div>
+	<div class="count">7</div>
+	<h1>7 ATS “rules” you can <em>stop</em> believing.</h1>
+	<p class="sub">Some are outdated. A couple will actively hurt your resume. Here’s what’s actually true.</p>
+	<div class="tease">
+		<span class="t-false">Mostly false</span><span class="t-false">False</span><span class="t-partly">Partly true</span><span class="t-false">False, and risky</span><span class="t-partly">Mostly outdated</span><span class="t-false">False</span><span class="t-partly">Half true</span>
+	</div>
+	<div class="footer"><span class="brandmark" data-mark>ApplyJet</span><span class="swipe">Swipe <i data-arrow></i></span></div>
+</section>
+
+<!-- 2. Myth 1 -->
+<section class="slide" data-myth>
+	<div class="top"><span>Myth 01</span><span>02 / 10</span></div>
+	<p class="label">The myth</p>
+	<h2 class="myth"><span class="q">“</span>The ATS rejects most resumes before a human sees them.<span class="q">”</span></h2>
+	<span class="verdict false"><i class="dot"></i>Mostly false</span>
+	<p class="fact">Most systems <b>rank</b> resumes. They don’t delete them. Recruiters read the top of the pile, so if you rank low, it just <i>feels</i> like an auto-reject.</p>
+	<div class="do" data-check><p><span>Do this</span>Match the posting’s language clearly, so you rank higher.</p></div>
+	<div class="footer"><span class="brandmark" data-mark>ApplyJet</span><span class="swipe">Myth 2 <i data-arrow></i></span></div>
+</section>
+
+<!-- 3. Myth 2 -->
+<section class="slide">
+	<div class="top"><span>Myth 02</span><span>03 / 10</span></div>
+	<p class="label">The myth</p>
+	<h2 class="myth"><span class="q">“</span>You need an ATS score of 80% or more.<span class="q">”</span></h2>
+	<span class="verdict false"><i class="dot"></i>False</span>
+	<p class="fact">There’s <b>no universal ATS score</b>. Every system and resume checker calculates match differently, and employers rarely set a hard cutoff.</p>
+	<div class="do" data-check><p><span>Do this</span>Use a match score to find what’s missing. It’s a guide, not a pass mark.</p></div>
+	<div class="footer"><span class="brandmark" data-mark>ApplyJet</span><span class="swipe">Myth 3 <i data-arrow></i></span></div>
+</section>
+
+<!-- 4. Myth 3 -->
+<section class="slide">
+	<div class="top"><span>Myth 03</span><span>04 / 10</span></div>
+	<p class="label">The myth</p>
+	<h2 class="myth"><span class="q">“</span>Any design or color will break the ATS.<span class="q">”</span></h2>
+	<span class="verdict partly"><i class="dot"></i>Partly true</span>
+	<p class="fact">Color and a clean font are fine. <b>Structure</b> is the problem: multi-column layouts, tables, text boxes, icons instead of words, and key info in headers.</p>
+	<div class="do" data-check><p><span>Do this</span>One column. Standard headings: Experience, Education, Skills, Projects.</p></div>
+	<div class="footer"><span class="brandmark" data-mark>ApplyJet</span><span class="swipe">Myth 4 <i data-arrow></i></span></div>
+</section>
+
+<!-- 5. Myth 4 -->
+<section class="slide">
+	<div class="top"><span>Myth 04</span><span>05 / 10</span></div>
+	<p class="label">The myth</p>
+	<h2 class="myth"><span class="q">“</span>Hidden keywords in white text will get you through.<span class="q">”</span></h2>
+	<span class="verdict false"><i class="dot"></i>False, and risky</span>
+	<p class="fact">Recruiters often see the <b>parsed text</b>, hidden words included. A pasted block of the job description looks like you’re gaming the system.</p>
+	<div class="do" data-check><p><span>Do this</span>Use the job’s real keywords, each one backed by a real bullet.</p></div>
+	<div class="footer"><span class="brandmark" data-mark>ApplyJet</span><span class="swipe">Myth 5 <i data-arrow></i></span></div>
+</section>
+
+<!-- 6. Myth 5 -->
+<section class="slide">
+	<div class="top"><span>Myth 05</span><span>06 / 10</span></div>
+	<p class="label">The myth</p>
+	<h2 class="myth"><span class="q">“</span>Never send a PDF.<span class="q">”</span></h2>
+	<span class="verdict partly"><i class="dot"></i>Mostly outdated</span>
+	<p class="fact">Modern ATS read <b>text-based PDFs</b> well. The exception is a scanned or image-only PDF, which has no text to read.</p>
+	<div class="do" data-check><p><span>Do this</span>Export a PDF from your word processor. Send Word only if the posting asks.</p></div>
+	<div class="footer"><span class="brandmark" data-mark>ApplyJet</span><span class="swipe">Myth 6 <i data-arrow></i></span></div>
+</section>
+
+<!-- 7. Myth 6 -->
+<section class="slide">
+	<div class="top"><span>Myth 06</span><span>07 / 10</span></div>
+	<p class="label">The myth</p>
+	<h2 class="myth"><span class="q">“</span>One strong resume works for every job.<span class="q">”</span></h2>
+	<span class="verdict false"><i class="dot"></i>False</span>
+	<p class="fact">Recruiters filter by the skills in <b>their</b> posting. The same resume can rank near the top for one role and near the bottom for another.</p>
+	<div class="do" data-check><p><span>Do this</span>Lightly tailor each application. That’s what moves you up the ranking.</p></div>
+	<div class="footer"><span class="brandmark" data-mark>ApplyJet</span><span class="swipe">Myth 7 <i data-arrow></i></span></div>
+</section>
+
+<!-- 8. Myth 7 -->
+<section class="slide">
+	<div class="top"><span>Myth 07</span><span>08 / 10</span></div>
+	<p class="label">The myth</p>
+	<h2 class="myth"><span class="q">“</span>The ATS is an AI that decides who gets hired.<span class="q">”</span></h2>
+	<span class="verdict partly"><i class="dot"></i>Half true</span>
+	<p class="fact">Many systems now use AI to <b>summarize and rank</b> candidates. But in most hiring processes, a person still decides who moves forward.</p>
+	<div class="do" data-check><p><span>Do this</span>Write for both: clear keywords for the system, real impact for the human.</p></div>
+	<div class="footer"><span class="brandmark" data-mark>ApplyJet</span><span class="swipe">What works <i data-arrow></i></span></div>
+</section>
+
+<!-- 9. What actually helps -->
+<section class="slide checklist">
+	<div class="top"><span>The short version</span><span>09 / 10</span></div>
+	<h2>What <em>actually</em> gets you through</h2>
+	<ul>
+		<li data-check><span><b>One column</b>, standard section headings</span></li>
+		<li data-check><span>The job’s <b>exact keywords</b>, only where they’re true</span></li>
+		<li data-check><span>A <b>title line</b> that matches the role you’re applying for</span></li>
+		<li data-check><span><b>Accurate knockout answers</b>. That’s where real auto-rejects happen</span></li>
+		<li data-check><span><b>Applying early</b>, while recruiters are still reviewing</span></li>
+	</ul>
+	<div class="footer"><span class="brandmark" data-mark>ApplyJet</span><span class="swipe">Save this <i data-arrow></i></span></div>
+</section>
+
+<!-- 10. CTA -->
+<section class="slide cta" data-light>
+	<div class="top"><span>Your turn</span><span>10 / 10</span></div>
+	<h2>Save this for your <em>next</em> application.</h2>
+	<p class="body">Curious how your resume ranks for a specific job? Paste the posting into ApplyJet and see your match score and missing keywords.</p>
+	<span class="pill">Free · No credit card</span>
+	<p class="note">Or comment <b style="color:#fff">“ATS”</b> and we’ll send you the full guide.</p>
+	<div class="footer"><span class="brandmark" data-mark>applyjetai.com</span><span class="ask">Which myth did you believe? 👇</span></div>
+</section>
+
+<script>
+	const tpl = (id) => document.getElementById(id).innerHTML
+	document.querySelectorAll(".slide").forEach((slide) => {
+		const light = slide.hasAttribute("data-light")
+		slide.querySelectorAll("[data-mark]").forEach((el) => el.insertAdjacentHTML("afterbegin", tpl(light ? "mark-light" : "mark")))
+		slide.querySelectorAll("[data-arrow]").forEach((el) => (el.outerHTML = tpl("arrow")))
+		slide.querySelectorAll("[data-check]").forEach((el) => el.insertAdjacentHTML("afterbegin", tpl("check")))
+	})
+	const n = Number(new URLSearchParams(location.search).get("n") || 1)
+	document.querySelectorAll(".slide")[n - 1]?.classList.add("active")
+</script>
+</body>
+</html>

@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom"
 import {
 	Briefcase,
+	Compass,
 	FileSearch,
 	Scale,
+	Sparkles,
+	Target,
 	Timer,
 	Users,
 	type LucideIcon,
@@ -17,6 +20,9 @@ const CATEGORY_ICONS: Record<BlogCategory["icon"], LucideIcon> = {
 	timer: Timer,
 	users: Users,
 	scale: Scale,
+	compass: Compass,
+	target: Target,
+	sparkles: Sparkles,
 }
 
 interface BlogCategoryChipProps {

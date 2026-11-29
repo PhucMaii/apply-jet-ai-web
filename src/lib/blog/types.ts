@@ -4,6 +4,9 @@ export const BLOG_CATEGORY_SLUG = {
 	pgwpGuide: "pgwp-guide",
 	techRecruiters: "canadian-tech-recruiters",
 	toolComparison: "tool-comparison",
+	jobSearch: "job-search-strategy",
+	resumeTailoring: "resume-tailoring",
+	aiHiring: "ai-in-hiring",
 } as const
 
 export type BlogCategorySlug =
@@ -24,7 +27,15 @@ export interface BlogCategory {
 	seoTitle: string
 	seoDescription: string
 	/** Lucide icon key resolved in UI */
-	icon: "fileSearch" | "briefcase" | "timer" | "users" | "scale"
+	icon:
+		| "fileSearch"
+		| "briefcase"
+		| "timer"
+		| "users"
+		| "scale"
+		| "compass"
+		| "target"
+		| "sparkles"
 }
 
 export interface BlogPost {

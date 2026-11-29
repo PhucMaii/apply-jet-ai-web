@@ -6,7 +6,7 @@ import { BlogPostCard } from "@/components/blog/blog-post-card"
 import {
 	getBlogCategory,
 	getBlogPostsByCategory,
-	getVisibleBlogCategories,
+	getAllBlogCategories,
 	isBlogCategorySlug,
 } from "@/lib/blog"
 import { ROUTES } from "@/lib/constants"
@@ -56,7 +56,7 @@ export function BlogCategoryPage() {
 
 			<div className="mt-8">
 				<BlogCategoryNav
-					categories={getVisibleBlogCategories()}
+					categories={getAllBlogCategories()}
 					activeSlug={category.slug}
 				/>
 			</div>

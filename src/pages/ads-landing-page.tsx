@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/layout/site-header"
 import { LandingCopyProvider } from "@/context/landing-copy-context"
 import { ADS_LANDING_COPY } from "@/lib/ads-landing-copy"
 import { applyLandingFeatureFlags } from "@/lib/landing-copy-features"
+import { useDocumentMeta } from "@/lib/use-document-meta"
 import { useUser } from "../../hooks/useUser"
 
 /**
@@ -23,20 +24,7 @@ export function AdsLandingPage() {
 		}
 	}, [checkAndRegisterVisitor])
 
-	useEffect(() => {
-		const previousTitle = document.title
-		document.title = landingCopy.meta.title
-		const description = document.querySelector('meta[name="description"]')
-		const previousDescription = description?.getAttribute("content") ?? null
-		description?.setAttribute("content", landingCopy.meta.description)
-
-		return () => {
-			document.title = previousTitle
-			if (description && previousDescription !== null) {
-				description.setAttribute("content", previousDescription)
-			}
-		}
-	}, [landingCopy.meta.description, landingCopy.meta.title])
+	useDocumentMeta(landingCopy.meta)
 
 	return (
 		<LandingCopyProvider copy={ADS_LANDING_COPY}>

@@ -1,0 +1,10 @@
+# /login, /signup and /lp stay crawlable so crawlers can read their noindex tag.
+User-agent: *
+Allow: /
+Disallow: /applications
+Disallow: /profile
+Disallow: /admin
+Disallow: /auth/
+Disallow: /dashboard
+
+Sitemap: https://applyjetai.com/sitemap.xml
