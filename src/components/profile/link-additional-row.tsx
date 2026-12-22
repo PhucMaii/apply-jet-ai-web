@@ -53,7 +53,11 @@ export default function LinkAdditionalRow({
         try {
             await handleSubmit(async (data) => {
                 const snapshot = stableFormSnapshot(data)
-                await onSave(data)
+                const result = await onSave(data)
+                if (!result.success) {
+                    toast.error(result.message || "Failed to save link")
+                    return
+                }
                 toast.success("Link saved")
                 lastSavedSnapshot.current = snapshot
             })()

@@ -90,4 +90,6 @@ export const APP_SHELL_COPY = {
 	logOut: "Log out",
 	home: "ApplyJet home",
 	primaryNav: "Primary",
+	adminOutreach: "Outreach desk",
+	adminOutreachShort: "Outreach",
 } as const

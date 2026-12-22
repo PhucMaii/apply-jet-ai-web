@@ -12,7 +12,8 @@ import { DASHBOARD_THEME } from "@/lib/dashboard-theme"
 import { PROFILE_SURFACE } from "@/lib/profile-surface"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { UserAdditionalInfoRow, UserLinkRow } from "@/types/database"
+import type { UserLinkRow } from "@/types/database"
+import type { AdditionalInfoFormValues } from "@/types/profile-page"
 import { stableFormSnapshot } from "@/lib/utils"
 import LinkAdditionalRow from "./link-additional-row"
 import type { AsyncResultMsg } from "@/types/types"
@@ -23,11 +24,13 @@ import { debounce } from "lodash"
 
 interface LinksAdditionalEditorProps {
 	links: UserLinkRow[]
-	additionalInfo: UserAdditionalInfoRow | null
+	additionalInfo: AdditionalInfoFormValues | null
 	onAddLink: (newLink: UserLinkRow) => Promise<AsyncResultMsg>
 	onDeleteLink: (linkId: string) => void
 	onSaveLink: (link: UserLinkRow) => Promise<AsyncResultMsg>
-	onSaveAdditionalInfo: (additionalInfo: UserAdditionalInfoRow) => Promise<AsyncResultMsg>
+	onSaveAdditionalInfo: (
+		additionalInfo: AdditionalInfoFormValues,
+	) => Promise<AsyncResultMsg>
 }
 
 export function LinksAdditionalEditor({
@@ -42,10 +45,11 @@ export function LinksAdditionalEditor({
 
 	const isHydratedRef = useRef(false)
 
-	const { control, register, handleSubmit, formState: { isDirty } } = useForm<UserAdditionalInfoRow>({
-		defaultValues: additionalInfo || { languages: [], certifications: [] },
-		mode: "onTouched",
-	})
+	const { control, register, handleSubmit, formState: { isDirty } } =
+		useForm<AdditionalInfoFormValues>({
+			defaultValues: additionalInfo || { languages: "", certifications: "" },
+			mode: "onTouched",
+		})
 
 	useEffect(() => {
 		if (!isHydratedRef.current) {
@@ -70,7 +74,11 @@ export function LinksAdditionalEditor({
 		try {
 			await handleSubmit(async (data) => {
 				const snapshot = stableFormSnapshot(data)
-				await onSaveAdditionalInfo(data)
+				const result = await onSaveAdditionalInfo(data)
+				if (!result.success) {
+					toast.error(result.message || "Failed to save additional info")
+					return
+				}
 				toast.success("Additional info saved")
 				lastSavedSnapshotRef.current = snapshot
 			})()

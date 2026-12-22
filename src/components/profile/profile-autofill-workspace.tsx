@@ -14,13 +14,15 @@ import { LinksAdditionalEditor } from "./links-additional-editor"
 import { SkillsEditor } from "./skills-editor"
 import type {
 	UserLinkRow,
-	UserAdditionalInfoRow,
 	UserEducationRow,
 	UserProfileRow,
 	UserProjectRow,
 	UserWorkExperienceRow,
 } from "@/types/database"
-import type { ProfilePageData } from "@/types/profile-page"
+import type {
+	AdditionalInfoFormValues,
+	ProfilePageData,
+} from "@/types/profile-page"
 import type { AsyncResultMsg } from "@/types/types"
 
 const CONTACT_CARD_COPY = {
@@ -42,7 +44,9 @@ interface ProfileAutofillWorkspaceProps {
 	addProject: (project: UserProjectRow) => Promise<AsyncResultMsg>
 	saveProject: (projectId: string, patch: Partial<UserProjectRow>) => Promise<AsyncResultMsg>
 	removeProject: (projectId: string) => Promise<AsyncResultMsg>
-	onSaveAdditionalInfo: (additionalInfo: UserAdditionalInfoRow) => Promise<AsyncResultMsg>
+	onSaveAdditionalInfo: (
+		additionalInfo: AdditionalInfoFormValues,
+	) => Promise<AsyncResultMsg>
 	deleteLink: (linkId: string) => Promise<AsyncResultMsg>
 	addSkill: (
 		name: string,

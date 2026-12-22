@@ -63,7 +63,11 @@ export function DisclosureEditor({
 		try {
 			await handleSubmit(async (data) => {
 				const snapshot = stableFormSnapshot(data)
-				await onSave(data)
+				const result = await onSave(data)
+				if (!result.success) {
+					toast.error(result.message || "Failed to save disclosure")
+					return
+				}
 				toast.success("Disclosure saved")
 				lastSavedSnapshotRef.current = snapshot
 			})()

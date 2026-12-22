@@ -4,13 +4,17 @@ import { useAuth } from "@/context/auth-context";
 import { PROFILE_TAB, PROFILE_TAB_PARAM } from "@/lib/app-nav";
 import { emptyDisclosure, emptyProfileRow } from "@/lib/profile-defaults";
 import { type ProfileNotice } from "@/lib/profile-notice";
+import { parseTagList } from "@/components/profile/parse-tag-list";
 import {
   PROFILE_SECTION,
   PROFILE_SECTION_PARAM,
   isProfileSection,
   type ProfileSection,
 } from "@/lib/profile-section";
-import type { ProfilePageData } from "@/types/profile-page";
+import type {
+  AdditionalInfoFormValues,
+  ProfilePageData,
+} from "@/types/profile-page";
 import {
   openStripeCustomerPortal,
   startOneTimePackCheckout,
@@ -20,7 +24,6 @@ import type { OneTimePackKey } from "@/lib/pricing-plans";
 import { supabase } from "@/lib/supabase";
 import type {
   SubscriptionRow,
-  UserAdditionalInfoRow,
   UserDisclosureRow,
   UserEducationRow,
   UserLinkRow,
@@ -207,13 +210,12 @@ export function useProfilePage() {
         (disclosureRow as UserDisclosureRow | null) ?? emptyDisclosure(user.id);
       result.links = (linkRows as UserLinkRow[] | null) ?? [];
 
-      const formattedAdditionalInfo = {
+      const formattedAdditionalInfo: AdditionalInfoFormValues = {
         ...additionalRow,
-        languages: additionalRow?.languages?.join(",") ?? "",
-        certifications: additionalRow?.certifications?.join(",") ?? "",
+        languages: additionalRow?.languages?.join(", ") ?? "",
+        certifications: additionalRow?.certifications?.join(", ") ?? "",
       };
-      result.additionalInfo =
-        formattedAdditionalInfo as UserAdditionalInfoRow | null;
+      result.additionalInfo = formattedAdditionalInfo;
       result.skills = (skillRows as UserSkillRow[] | null) ?? [];
       result.skillCategories =
         (skillCategoryRows as UserSkillCategoryRow[] | null) ?? [];
@@ -271,8 +273,15 @@ export function useProfilePage() {
         .join(" ")
         .trim();
 
+      const salaryRaw = updatedProfile.expected_salary;
+      const salaryNumber =
+        salaryRaw === null ||
+        salaryRaw === undefined ||
+        String(salaryRaw) === ""
+          ? null
+          : Number(salaryRaw);
+
       const payload = {
-        id: user.id,
         email: updatedProfile.email?.trim() || null,
         full_name: fullName || null,
         first_name: updatedProfile.first_name?.trim() || null,
@@ -286,25 +295,46 @@ export function useProfilePage() {
         country: updatedProfile.country?.trim() || null,
         postal_code: updatedProfile.postal_code?.trim() || null,
         expected_salary:
-          updatedProfile.expected_salary === null ||
-          updatedProfile.expected_salary === undefined ||
-          String(updatedProfile.expected_salary) === ""
+          salaryNumber === null || Number.isNaN(salaryNumber)
             ? null
-            : Number(updatedProfile.expected_salary),
+            : salaryNumber,
         summary: updatedProfile.summary?.trim() || null,
       };
 
-      const { error: upErr } = await supabase.from("users").upsert(payload, {
-        onConflict: "id",
-      });
+      const { data: updatedRow, error: upErr } = await supabase
+        .from("users")
+        .update(payload)
+        .eq("id", user.id)
+        .select("id")
+        .maybeSingle();
 
       if (upErr) {
         console.error("Something went wrong saving profile:", upErr);
         return { success: false, message: upErr.message };
       }
 
+      if (!updatedRow) {
+        const { data: insertedRow, error: insErr } = await supabase
+          .from("users")
+          .insert({ id: user.id, ...payload })
+          .select("id")
+          .maybeSingle();
+
+        if (insErr) {
+          console.error("Something went wrong creating profile:", insErr);
+          return { success: false, message: insErr.message };
+        }
+
+        if (!insertedRow) {
+          return {
+            success: false,
+            message: "Profile could not be saved",
+          };
+        }
+      }
+
       void queryClient.invalidateQueries({ queryKey: ["user-target-role"] });
-      void refetchProfile();
+      await refetchProfile();
       return { success: true, message: "Profile Saved Successfully" };
     } catch (err) {
       console.error("Something went wrong saving profile:", err);
@@ -512,27 +542,34 @@ export function useProfilePage() {
   );
 
   const onSaveAdditionalInfo = useCallback(
-    async (additionalInfo: UserAdditionalInfoRow) => {
+    async (additionalInfo: AdditionalInfoFormValues) => {
       if (!user)
         return { success: false, message: "User is not authenticated" };
 
-      console.log("additionalInfo", additionalInfo);
-
       const payload = {
         user_id: user.id,
-        languages: additionalInfo?.languages ?? [],
-        certifications: additionalInfo?.certifications ?? [],
+        languages: parseTagList(additionalInfo.languages ?? ""),
+        certifications: parseTagList(additionalInfo.certifications ?? ""),
       };
 
-      const { error: upErr } = await supabase
+      const { data: savedRow, error: upErr } = await supabase
         .from("user_additional_info")
-        .upsert(payload, { onConflict: "user_id" });
+        .upsert(payload, { onConflict: "user_id" })
+        .select("id")
+        .maybeSingle();
       if (upErr) {
         console.error("Something went wrong saving additional info:", upErr);
         return { success: false, message: upErr.message };
       }
 
-      void refetchProfile();
+      if (!savedRow) {
+        return {
+          success: false,
+          message: "Additional info could not be saved",
+        };
+      }
+
+      await refetchProfile();
       return { success: true, message: "Additional info saved successfully" };
     },
     [user, refetchProfile],
@@ -543,20 +580,26 @@ export function useProfilePage() {
       if (!user)
         return { success: false, message: "User is not authenticated" };
 
-      const { error: upErr } = await supabase
+      const { data: savedLink, error: upErr } = await supabase
         .from("user_links")
         .update({
           url: link.url,
           link_type: link.link_type,
         })
-        .eq("id", link.id);
+        .eq("id", link.id)
+        .select("id")
+        .maybeSingle();
 
       if (upErr) {
         console.error("Something went wrong saving link:", upErr);
         return { success: false, message: upErr.message };
       }
 
-      void refetchProfile();
+      if (!savedLink) {
+        return { success: false, message: "Link could not be saved" };
+      }
+
+      await refetchProfile();
 
       return { success: true, message: "Link saved successfully" };
     },
@@ -616,25 +659,49 @@ export function useProfilePage() {
       if (!user)
         return { success: false, message: "User is not authenticated" };
 
-      const { error: upErr } = await supabase
+      const disclosureFields = {
+        authorized_to_work: disclosure.authorized_to_work,
+        require_sponsorship: disclosure.require_sponsorship,
+        willing_to_relocate: disclosure.willing_to_relocate,
+        gender: disclosure.gender,
+        ethnicity: disclosure.ethnicity,
+        veteran_status: disclosure.veteran_status,
+        disability_status: disclosure.disability_status,
+      };
+
+      const { data: updatedDisclosure, error: upErr } = await supabase
         .from("user_disclosures")
-        .update({
-          authorized_to_work: disclosure.authorized_to_work,
-          require_sponsorship: disclosure.require_sponsorship,
-          willing_to_relocate: disclosure.willing_to_relocate,
-          gender: disclosure.gender,
-          ethnicity: disclosure.ethnicity,
-          veteran_status: disclosure.veteran_status,
-          disability_status: disclosure.disability_status,
-        })
-        .eq("id", disclosure.id);
+        .update(disclosureFields)
+        .eq("user_id", user.id)
+        .select("id")
+        .maybeSingle();
 
       if (upErr) {
         console.error("Something went wrong saving disclosure:", upErr);
         return { success: false, message: upErr.message };
       }
 
-      void refetchProfile();
+      if (!updatedDisclosure) {
+        const { data: insertedDisclosure, error: insErr } = await supabase
+          .from("user_disclosures")
+          .insert({ user_id: user.id, ...disclosureFields })
+          .select("id")
+          .maybeSingle();
+
+        if (insErr) {
+          console.error("Something went wrong creating disclosure:", insErr);
+          return { success: false, message: insErr.message };
+        }
+
+        if (!insertedDisclosure) {
+          return {
+            success: false,
+            message: "Disclosure could not be saved",
+          };
+        }
+      }
+
+      await refetchProfile();
       return { success: true, message: "Disclosure saved successfully" };
     },
     [user, refetchProfile],

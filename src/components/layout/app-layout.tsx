@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { Link, useLocation } from "react-router-dom"
-import { LogOut, Plus } from "lucide-react"
+import { LogOut, MessageSquareQuote, Plus } from "lucide-react"
 import { BrandLogo } from "@/components/brand/brand-logo"
 import { PlanBadge } from "@/components/layout/plan-badge"
 import { ResumeUploadBanner } from "@/components/layout/resume-upload-banner"
@@ -14,6 +14,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useAuth } from "@/context/auth-context"
+import { useIsAdmin } from "@/hooks/use-is-admin"
 import { useUserSubscription } from "@/hooks/use-user-subscription"
 import { APP_NAV_ITEMS, APP_SHELL_COPY, type AppNavItem } from "@/lib/app-nav"
 import { APP_NAME, ROUTES } from "@/lib/constants"
@@ -37,10 +38,12 @@ function getInitials(email: string | undefined): string {
 function AccountMenu({
 	email,
 	isCompact,
+	isAdmin,
 	onSignOut,
 }: {
 	email: string | undefined
 	isCompact: boolean
+	isAdmin: boolean
 	onSignOut: () => void
 }) {
 	const initials = getInitials(email)
@@ -73,6 +76,17 @@ function AccountMenu({
 				<p className="truncate px-2.5 pb-2 text-sm font-medium text-ink">
 					{email}
 				</p>
+				{isAdmin ? (
+					<>
+						<DropdownMenuSeparator />
+						<DropdownMenuItem asChild>
+							<Link to={ROUTES.adminRedditPosts}>
+								<MessageSquareQuote aria-hidden />
+								{APP_SHELL_COPY.adminOutreach}
+							</Link>
+						</DropdownMenuItem>
+					</>
+				) : null}
 				<DropdownMenuSeparator />
 				<DropdownMenuItem onSelect={onSignOut}>
 					<LogOut aria-hidden />
@@ -125,9 +139,11 @@ function SidebarLink({
 export function AppLayout({ children, variant = "page" }: AppLayoutProps) {
 	const location = useLocation()
 	const { user, signOut } = useAuth()
+	const { isAdmin } = useIsAdmin()
 	const { plan, isLoading: isLoadingPlan } = useUserSubscription()
 	const isWorkspace = variant === "workspace"
 	const email = user?.email
+	const isAdminPath = location.pathname.startsWith(ROUTES.adminRedditPosts)
 
 	const handleSignOut = () => {
 		void signOut()
@@ -206,6 +222,40 @@ export function AppLayout({ children, variant = "page" }: AppLayoutProps) {
 							isCollapsed={isWorkspace}
 						/>
 					))}
+					{isAdmin ? (
+						<Link
+							to={ROUTES.adminRedditPosts}
+							aria-current={isAdminPath ? "page" : undefined}
+							title={APP_SHELL_COPY.adminOutreach}
+							className={cn(
+								"group relative mt-auto flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium",
+								"transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+								isAdminPath
+									? "bg-brand-soft text-brand-ink"
+									: "text-ink-muted hover:bg-surface-sunken hover:text-ink",
+								isWorkspace
+									? "justify-center px-0"
+									: "lg:justify-start max-lg:justify-center max-lg:px-0",
+							)}
+						>
+							<MessageSquareQuote
+								className={cn(
+									"size-[18px] shrink-0",
+									isAdminPath
+										? "text-brand"
+										: "text-ink-subtle group-hover:text-ink-muted",
+								)}
+								aria-hidden
+							/>
+							<span
+								className={cn(
+									isWorkspace ? "sr-only" : "max-lg:sr-only",
+								)}
+							>
+								{APP_SHELL_COPY.adminOutreach}
+							</span>
+						</Link>
+					) : null}
 				</nav>
 
 				<div className="space-y-2 border-t border-hairline p-3">
@@ -217,6 +267,7 @@ export function AppLayout({ children, variant = "page" }: AppLayoutProps) {
 					<AccountMenu
 						email={email}
 						isCompact={isWorkspace}
+						isAdmin={isAdmin}
 						onSignOut={handleSignOut}
 					/>
 				</div>
@@ -243,6 +294,7 @@ export function AppLayout({ children, variant = "page" }: AppLayoutProps) {
 						<AccountMenu
 							email={email}
 							isCompact
+							isAdmin={isAdmin}
 							onSignOut={handleSignOut}
 						/>
 					</div>

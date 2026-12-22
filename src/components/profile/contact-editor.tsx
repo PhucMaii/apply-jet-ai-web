@@ -73,16 +73,21 @@ export function ProfileContactEditor({
 		try {
 			await handleSubmit(async (data) => {
 				const snapshot = stableFormSnapshot(data)
-				await onSave(data)
+				const result = await onSave(data)
+				if (!result.success) {
+					toast.error(result.message || "Failed to save profile")
+					return
+				}
 				toast.success("Profile saved")
 				lastSavedSnapshotRef.current = snapshot
+				reset(data)
 			})()
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : "Failed to save profile")
 		} finally {
 			isSavingRef.current = false
 		}
-	}, [handleSubmit, onSave])
+	}, [handleSubmit, onSave, reset])
 
 	const debouncedSave = useMemo(() => {
 		return debounce(() => {
