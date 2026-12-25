@@ -4,6 +4,7 @@ import {
 	FileText,
 	Loader2,
 	Mail,
+	MessageCircle,
 	UserSearch,
 } from "lucide-react"
 import { Link } from "react-router-dom"
@@ -22,6 +23,8 @@ import type {
 import { cn } from "@/lib/utils"
 import GeneratedCoverLetterTab from "./generated-cover-letter-tab"
 import FindHRTab from "./find-hr-tab"
+import { ApplicationQaChatTab } from "./application-qa-chat-tab"
+import { APPLICATION_QA_COPY } from "@/lib/application-qa-copy"
 import { ResumeStudio } from "./resume-builder/resume-studio"
 import { useProfilePage } from "@/hooks/use-profile-page"
 import { useUserSubscription } from "@/hooks/use-user-subscription"
@@ -138,7 +141,7 @@ export function ApplicationDetailDocuments({
 	tailorFeedback,
 	onTailorFeedbackChange,
 }: ApplicationDetailDocumentsProps) {
-	const { resumeText } = useProfilePage()
+	const { resumeText, loading: isProfileLoading } = useProfilePage()
 	const { plan } = useUserSubscription()
 	const { usage } = useUserUsage()
 	const isPro = plan === "pro"
@@ -257,6 +260,18 @@ export function ApplicationDetailDocuments({
 							<span className="min-[420px]:hidden">HR</span>
 							{!isPro ? <ProFeatureBadge /> : null}
 						</TabsTrigger>
+						<TabsTrigger
+							value="qa"
+							className={DOCUMENT_TAB_TRIGGER}
+						>
+							<MessageCircle className="size-4 shrink-0 opacity-80" aria-hidden />
+							<span className="hidden min-[420px]:inline ml-2">
+								{APPLICATION_QA_COPY.tabFull}
+							</span>
+							<span className="min-[420px]:hidden">
+								{APPLICATION_QA_COPY.tab}
+							</span>
+						</TabsTrigger>
 					</TabsList>
 				</div>
 
@@ -315,6 +330,17 @@ export function ApplicationDetailDocuments({
 							/>
 						</ProFeatureGuard>
 					</div>
+				</TabsContent>
+
+				<TabsContent
+					value="qa"
+					className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden outline-none data-[state=inactive]:hidden"
+				>
+					<ApplicationQaChatTab
+						form={form}
+						hasResume={Boolean(resumeText.trim() || appResume)}
+						isResumeLoading={isProfileLoading}
+					/>
 				</TabsContent>
 
 				<TabsContent

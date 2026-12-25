@@ -225,3 +225,9 @@ enabled = true
 verify_jwt = true
 import_map = "./functions/generate-reddit-marketing-week/deno.json"
 entrypoint = "./functions/generate-reddit-marketing-week/index.ts"
+
+[functions.answer-application-question]
+enabled = true
+verify_jwt = true
+import_map = "./functions/answer-application-question/deno.json"
+entrypoint = "./functions/answer-application-question/index.ts"

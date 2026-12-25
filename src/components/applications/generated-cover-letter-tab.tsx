@@ -1,20 +1,32 @@
-import { downloadFromUrl, downloadTextContent, invokeGenerateCoverLetter } from '@/lib/application-generation'
-import { COVER_LETTER_TONE_META, COVER_LETTER_TONES, type CoverLetterTone } from '@/lib/cover-letter-tone'
-import { cn } from '@/lib/utils'
-import { useState } from 'react'
-import { toast } from 'react-hot-toast'
-import { useAuth } from '@/context/auth-context'
-import type { ApplicationDetailForm, GeneratedDocumentRow } from '@/types/application-detail'
-import { useGeneratedCoverLetter } from '../../../hooks/useGeneratedCoverLetter'
-import { Label } from '@radix-ui/react-label'
-import { PROFILE_SURFACE } from '@/lib/profile-surface'
-import { Input } from '../ui/input'
-import { Button } from '../ui/button'
-import { Loader2, Sparkles } from 'lucide-react'
-import { GeneratedDocumentPreview } from './document-preview'
-import { EmptyDocumentHint } from './empty-document'
-import { useProfilePage } from '@/hooks/use-profile-page'
-import { isAllowToGenerateResume } from './helpers'
+import { useEffect, useState } from "react"
+import { Loader2, Sparkles } from "lucide-react"
+import { toast } from "react-hot-toast"
+import { EmptyDocumentHint } from "@/components/applications/empty-document"
+import { GeneratedDocumentPreview } from "@/components/applications/document-preview"
+import { isAllowToGenerateResume } from "@/components/applications/helpers"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { useAuth } from "@/context/auth-context"
+import { useProfilePage } from "@/hooks/use-profile-page"
+import { invokeGenerateCoverLetter } from "@/lib/application-generation"
+import { COVER_LETTER_TAB_COPY } from "@/lib/application-qa-copy"
+import {
+	COVER_LETTER_TONE_META,
+	COVER_LETTER_TONES,
+	type CoverLetterTone,
+} from "@/lib/cover-letter-tone"
+import { PROFILE_SURFACE } from "@/lib/profile-surface"
+import { cn } from "@/lib/utils"
+import type {
+	ApplicationDetailForm,
+	GeneratedDocumentRow,
+} from "@/types/application-detail"
+import { useGeneratedCoverLetter } from "../../../hooks/useGeneratedCoverLetter"
+import {
+	downloadFromUrl,
+	downloadTextContent,
+} from "@/lib/application-generation"
 
 interface GeneratedCoverLetterTabProps {
 	form: ApplicationDetailForm
@@ -22,6 +34,7 @@ interface GeneratedCoverLetterTabProps {
 	refetchApplication: () => void
 	resumeText: string
 }
+
 function GeneratedCoverLetterTab({
 	form,
 	generatedCoverLetter,
@@ -38,13 +51,24 @@ function GeneratedCoverLetterTab({
 	const [hiringManager, setHiringManager] = useState("")
 	const [generatingCover, setGeneratingCover] = useState(false)
 	const [downloadingCover, setDownloadingCover] = useState(false)
+	const hasCoverLetter = Boolean(generatedCoverLetter)
+
+	useEffect(() => {
+		setCoverCompany(form.companyName)
+		setCoverJobTitle(form.jobTitle)
+	}, [form.companyName, form.jobTitle, form.id])
 
 	async function handleGenerateCoverLetter() {
 		if (!user) return
-		if (!isAllowToGenerateResume(userProfile)) {
-			toast.error("You need to have at least one education and one work experience or project to generate a cover letter")
+		if (!form.jobDescription.trim()) {
+			toast.error(COVER_LETTER_TAB_COPY.needJobDescription)
 			return
 		}
+		if (!isAllowToGenerateResume(userProfile)) {
+			toast.error(COVER_LETTER_TAB_COPY.needProfile)
+			return
+		}
+
 		setGeneratingCover(true)
 		try {
 			await invokeGenerateCoverLetter({
@@ -54,19 +78,27 @@ function GeneratedCoverLetterTab({
 				jobUrl: form.jobUrl,
 				companyName: coverCompany.trim(),
 				roleTitle: coverJobTitle.trim(),
-				hiringManager: hiringManager.trim() ?? undefined,
-				tone: tone,
+				hiringManager: hiringManager.trim() || undefined,
+				tone,
 				applicationId: form.id,
 			})
-			toast.success("Cover letter generated successfully")
+			toast.success(
+				hasCoverLetter
+					? COVER_LETTER_TAB_COPY.regenerated
+					: COVER_LETTER_TAB_COPY.generated,
+			)
 			await refetchApplication()
 		} catch (err) {
 			console.error("Something went wrong generating cover letter:", err)
+			toast.error(
+				err instanceof Error
+					? err.message
+					: COVER_LETTER_TAB_COPY.generateFailed,
+			)
 		} finally {
 			setGeneratingCover(false)
 		}
 	}
-
 
 	async function handleDownloadCover() {
 		if (!generatedCoverLetter) return
@@ -74,7 +106,10 @@ function GeneratedCoverLetterTab({
 		try {
 			if (generatedCoverLetter.file_url) {
 				const filename = `${form.companyName}-cover-letter.pdf`
-				const url = await getCoverLetterDownloadUrl(generatedCoverLetter.id, filename)
+				const url = await getCoverLetterDownloadUrl(
+					generatedCoverLetter.id,
+					filename,
+				)
 				await downloadFromUrl(url, filename)
 				return
 			}
@@ -100,98 +135,100 @@ function GeneratedCoverLetterTab({
 	}
 
 	return (
-		<>
+		<div className="space-y-6">
+			{hasCoverLetter ? (
+				<p className="text-sm text-neutral-600">
+					{COVER_LETTER_TAB_COPY.regenerateHint}
+				</p>
+			) : null}
 
-			{!generatedCoverLetter ?
-				<>
-					<fieldset className="space-y-3">
-						<legend className="text-sm font-semibold text-neutral-900">
-							Tone
-						</legend>
-						<div className="grid gap-3 sm:grid-cols-3">
-							{COVER_LETTER_TONES.map((option: CoverLetterTone) => {
-								const selected = tone === option
-								return (
-									<label
-										key={option}
-										className={cn(
-											"cursor-pointer rounded-xl border p-4 transition-colors",
-											selected
-												? "border-primary bg-primary/5 ring-1 ring-primary/25"
-												: "border-neutral-200 bg-white hover:border-primary/30",
-										)}
-									>
-										<input
-											type="radio"
-											name="cover-tone"
-											value={option}
-											checked={selected}
-											className="sr-only"
-											onChange={() => setTone(option)}
-										/>
-										<span className="block text-sm font-semibold text-neutral-900">
-											{option}
-										</span>
-										<span className="mt-1 block text-xs leading-relaxed text-neutral-500">
-											{COVER_LETTER_TONE_META[option].description}
-										</span>
-									</label>
-								)
-							})}
-						</div>
-					</fieldset>
-
-					<div className="grid gap-4 sm:grid-cols-2">
-						<div className="space-y-2">
-							<Label
-								htmlFor="cover-company"
-								className={PROFILE_SURFACE.fieldLabel}
+			<fieldset className="space-y-3">
+				<legend className="text-sm font-semibold text-neutral-900">
+					{COVER_LETTER_TAB_COPY.toneLegend}
+				</legend>
+				<div className="grid gap-3 sm:grid-cols-3">
+					{COVER_LETTER_TONES.map((option: CoverLetterTone) => {
+						const selected = tone === option
+						return (
+							<label
+								key={option}
+								className={cn(
+									"cursor-pointer rounded-xl border p-4 transition-colors",
+									selected
+										? "border-primary bg-primary/5 ring-1 ring-primary/25"
+										: "border-neutral-200 bg-white hover:border-primary/30",
+								)}
 							>
-								Company name
-							</Label>
-							<Input
-								id="cover-company"
-								value={coverCompany}
-								onChange={(e) => setCoverCompany(e.target.value)}
-								className={PROFILE_SURFACE.fieldInput}
-							/>
-						</div>
-						<div className="space-y-2">
-							<Label
-								htmlFor="cover-job-title"
-								className={PROFILE_SURFACE.fieldLabel}
-							>
-								Job title
-							</Label>
-							<Input
-								id="cover-job-title"
-								value={coverJobTitle}
-								onChange={(e) => setCoverJobTitle(e.target.value)}
-								className={PROFILE_SURFACE.fieldInput}
-							/>
-						</div>
-						<div className="space-y-2 sm:col-span-2">
-							<Label
-								htmlFor="cover-hiring-manager"
-								className={PROFILE_SURFACE.fieldLabel}
-							>
-								Hiring manager{" "}
-								<span className="font-normal text-neutral-500">
-									(optional)
+								<input
+									type="radio"
+									name="cover-tone"
+									value={option}
+									checked={selected}
+									className="sr-only"
+									onChange={() => setTone(option)}
+								/>
+								<span className="block text-sm font-semibold text-neutral-900">
+									{option}
 								</span>
-							</Label>
-							<Input
-								id="cover-hiring-manager"
-								placeholder="e.g. Alex Chen"
-								value={hiringManager}
-								onChange={(e) => setHiringManager(e.target.value)}
-								className={PROFILE_SURFACE.fieldInput}
-							/>
-						</div>
-					</div>
-				</> : null}
+								<span className="mt-1 block text-xs leading-relaxed text-neutral-500">
+									{COVER_LETTER_TONE_META[option].description}
+								</span>
+							</label>
+						)
+					})}
+				</div>
+			</fieldset>
 
-			{generatedCoverLetter ? null : <Button
+			<div className="grid gap-4 sm:grid-cols-2">
+				<div className="space-y-2">
+					<Label
+						htmlFor="cover-company"
+						className={PROFILE_SURFACE.fieldLabel}
+					>
+						{COVER_LETTER_TAB_COPY.companyLabel}
+					</Label>
+					<Input
+						id="cover-company"
+						value={coverCompany}
+						onChange={(event) => setCoverCompany(event.target.value)}
+						className={PROFILE_SURFACE.fieldInput}
+					/>
+				</div>
+				<div className="space-y-2">
+					<Label
+						htmlFor="cover-job-title"
+						className={PROFILE_SURFACE.fieldLabel}
+					>
+						{COVER_LETTER_TAB_COPY.jobTitleLabel}
+					</Label>
+					<Input
+						id="cover-job-title"
+						value={coverJobTitle}
+						onChange={(event) => setCoverJobTitle(event.target.value)}
+						className={PROFILE_SURFACE.fieldInput}
+					/>
+				</div>
+				<div className="space-y-2 sm:col-span-2">
+					<Label
+						htmlFor="cover-hiring-manager"
+						className={PROFILE_SURFACE.fieldLabel}
+					>
+						{COVER_LETTER_TAB_COPY.hiringManagerLabel}{" "}
+						<span className="font-normal text-neutral-500">
+							{COVER_LETTER_TAB_COPY.hiringManagerOptional}
+						</span>
+					</Label>
+					<Input
+						id="cover-hiring-manager"
+						placeholder={COVER_LETTER_TAB_COPY.hiringManagerPlaceholder}
+						value={hiringManager}
+						onChange={(event) => setHiringManager(event.target.value)}
+						className={PROFILE_SURFACE.fieldInput}
+					/>
+				</div>
+			</div>
+
+			<Button
 				type="button"
 				size="lg"
 				className="w-full gap-2 sm:w-auto"
@@ -203,21 +240,26 @@ function GeneratedCoverLetterTab({
 				) : (
 					<Sparkles className="size-4" aria-hidden />
 				)}
-				Generate cover letter
-			</Button>}
+				{generatingCover
+					? COVER_LETTER_TAB_COPY.generating
+					: hasCoverLetter
+						? COVER_LETTER_TAB_COPY.regenerate
+						: COVER_LETTER_TAB_COPY.generate}
+			</Button>
 
 			{generatedCoverLetter ? (
 				<GeneratedDocumentPreview
-					title="Generated cover letter"
+					title={COVER_LETTER_TAB_COPY.previewTitle}
 					content={generatedCoverLetter.content}
 					createdAt={generatedCoverLetter.created_at}
 					downloading={downloadingCover}
 					onDownload={() => void handleDownloadCover()}
 				/>
 			) : (
-				<EmptyDocumentHint label="No cover letter generated yet for this application." />
+				<EmptyDocumentHint label={COVER_LETTER_TAB_COPY.empty} />
 			)}
-		</>
+		</div>
 	)
 }
+
 export default GeneratedCoverLetterTab

@@ -33,4 +33,7 @@ export const env = {
 		import.meta.env.VITE_EDGE_GENERATE_RESUME ?? "generate-resume",
 	edgeGenerateCoverLetter:
 		import.meta.env.VITE_EDGE_GENERATE_COVER_LETTER ?? "generate-coverletter",
+	edgeAnswerApplicationQuestion:
+		import.meta.env.VITE_EDGE_ANSWER_APPLICATION_QUESTION ??
+		"answer-application-question",
 } as const

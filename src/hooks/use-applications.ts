@@ -99,8 +99,13 @@ export function useApplications() {
             generated_resume:
               generatedResumes.find((r) => r.application_id === d.id) ?? null,
             generated_cover_letter:
-              generatedCoverLetters.find((c) => c.application_id === d.id) ??
-              null,
+              generatedCoverLetters
+                .filter((c) => c.application_id === d.id)
+                .sort(
+                  (a, b) =>
+                    new Date(b.created_at).getTime() -
+                    new Date(a.created_at).getTime(),
+                )[0] ?? null,
             app_resume: appResume
               ? { id: appResume.id, score: appResume.score }
               : null,

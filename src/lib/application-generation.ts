@@ -190,7 +190,19 @@ export async function invokeGenerateCoverLetter(
   );
 
   if (error) {
-    throw new Error(error.message);
+    let message = error.message;
+    try {
+      const payload = (await error.context?.json()) as
+        | { error?: string }
+        | undefined;
+      if (payload?.error) message = payload.error;
+    } catch (parseError) {
+      console.error(
+        "Something went wrong reading cover letter error:",
+        parseError,
+      );
+    }
+    throw new Error(message);
   }
 
   const cover_letter = (data as { cover_letter?: unknown })?.cover_letter;

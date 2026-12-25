@@ -26,6 +26,42 @@ export interface ApplicationDetailPayload {
 	appResume: AppResume | null
 }
 
+async function fetchLatestCoverLetter(
+	applicationId: string,
+	coverLetterId: string | null,
+): Promise<GeneratedDocumentRow | null> {
+	if (coverLetterId) {
+		const { data, error } = await supabase
+			.from("generated_cover_letters")
+			.select("*")
+			.eq("id", coverLetterId)
+			.maybeSingle()
+		if (error) {
+			console.error(
+				"Something went wrong loading cover letter by id:",
+				error,
+			)
+		} else if (data) {
+			return data as GeneratedDocumentRow
+		}
+	}
+
+	const { data, error } = await supabase
+		.from("generated_cover_letters")
+		.select("*")
+		.eq("application_id", applicationId)
+		.order("created_at", { ascending: false })
+		.limit(1)
+		.maybeSingle()
+
+	if (error) {
+		console.error("Something went wrong loading cover letter:", error)
+		throw new Error(error.message)
+	}
+
+	return (data as GeneratedDocumentRow | null) ?? null
+}
+
 export async function fetchApplicationDetail(
 	applicationId: string,
 	userId: string,
@@ -48,18 +84,17 @@ export async function fetchApplicationDetail(
 
 	const application = appRow as ApplicationRow
 
-	const [{ data: resumeRow }, { data: coverRow }, { data: recruiterEmailsData }] =
+	const [{ data: resumeRow }, coverRow, { data: recruiterEmailsData }] =
 		await Promise.all([
 			supabase
 				.from("generated_resumes")
 				.select("*")
 				.eq("application_id", applicationId)
 				.maybeSingle(),
-			supabase
-				.from("generated_cover_letters")
-				.select("*")
-				.eq("application_id", applicationId)
-				.maybeSingle(),
+			fetchLatestCoverLetter(
+				applicationId,
+				application.generated_cover_letter_id,
+			),
 			supabase
 				.from("recruiter_emails")
 				.select("*")
@@ -69,7 +104,7 @@ export async function fetchApplicationDetail(
 	const record: ApplicationDetailRecord = {
 		...application,
 		generatedResume: (resumeRow as GeneratedDocumentRow | null) ?? null,
-		generatedCoverLetter: (coverRow as GeneratedDocumentRow | null) ?? null,
+		generatedCoverLetter: coverRow,
 		recruiterEmails: (recruiterEmailsData as RecruiterEmail[] | null) ?? [],
 	}
 

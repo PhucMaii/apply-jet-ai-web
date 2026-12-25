@@ -69,6 +69,7 @@ export const EDGE_FUNCTIONS = {
 	fetchRedditPosts: "fetch-reddit-posts",
 	draftReply: "draft-reply",
 	generateRedditMarketingWeek: "generate-reddit-marketing-week",
+	answerApplicationQuestion: "answer-application-question",
 } as const
 
 export const SUPPORT_EMAIL = "support@applyjetai.com"
