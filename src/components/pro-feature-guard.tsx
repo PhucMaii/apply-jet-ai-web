@@ -27,7 +27,7 @@ export function ProFeatureGuard({
 	}
 
 	const title = featureName
-		? `${featureName} is a Pro feature`
+		? PRO_FEATURE_GUARD_COPY.featureTitle(featureName)
 		: PRO_FEATURE_GUARD_COPY.title
 
 	return (
@@ -68,7 +68,7 @@ export function ProFeatureGuard({
 						{description}
 					</p>
 					<Button asChild size="sm" className="mt-4 gap-2">
-						<Link to={ROUTES.profile}>
+						<Link to={`${ROUTES.profile}?tab=billing`}>
 							<Sparkles className="size-4" aria-hidden />
 							{PRO_FEATURE_GUARD_COPY.upgrade}
 						</Link>

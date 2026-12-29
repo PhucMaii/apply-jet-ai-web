@@ -4,4 +4,5 @@
  */
 export const FEATURES = {
 	pgwp: false,
+	monthlyPlans: false,
 } as const

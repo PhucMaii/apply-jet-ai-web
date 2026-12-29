@@ -27,6 +27,8 @@ import { ApplicationQaChatTab } from "./application-qa-chat-tab"
 import { APPLICATION_QA_COPY } from "@/lib/application-qa-copy"
 import { ResumeStudio } from "./resume-builder/resume-studio"
 import { useProfilePage } from "@/hooks/use-profile-page"
+import { PRO_FEATURE_GUARD_COPY } from "@/lib/pro-feature-guard-copy"
+import { canUseHiringContacts } from "@/lib/user-usage"
 import { useUserSubscription } from "@/hooks/use-user-subscription"
 import ProFeatureGuard, { ProFeatureBadge } from "../pro-feature-guard"
 import useUserUsage from "@/hooks/use-user-usage"
@@ -145,6 +147,7 @@ export function ApplicationDetailDocuments({
 	const { plan } = useUserSubscription()
 	const { usage } = useUserUsage()
 	const isPro = plan === "pro"
+	const hasHiringContacts = canUseHiringContacts({ isPro, usage })
 
 	const isGuardResume = useMemo(() => {
 		if (!usage) return false
@@ -258,7 +261,7 @@ export function ApplicationDetailDocuments({
 							<UserSearch className="size-4 shrink-0 opacity-80" aria-hidden />
 							<span className="hidden min-[420px]:inline ml-2">HR contacts</span>
 							<span className="min-[420px]:hidden">HR</span>
-							{!isPro ? <ProFeatureBadge /> : null}
+							{!hasHiringContacts ? <ProFeatureBadge /> : null}
 						</TabsTrigger>
 						<TabsTrigger
 							value="qa"
@@ -349,9 +352,9 @@ export function ApplicationDetailDocuments({
 				>
 					<div className="w-full max-w-4xl space-y-6 p-4 sm:p-6 lg:p-8">
 						<ProFeatureGuard
-							isGuard={!isPro}
+							isGuard={!hasHiringContacts}
 							featureName="HR contacts"
-							description="Find recruiter and hiring manager emails for this role with a Pro plan."
+							description={PRO_FEATURE_GUARD_COPY.hiringDescription}
 						>
 							<FindHRTab
 								recruiterEmails={recruiterEmails}

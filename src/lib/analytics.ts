@@ -66,6 +66,16 @@ export function trackSignupStarted({
 	emit("signup_started", { source, method })
 }
 
+export function trackResumeScored({
+	score,
+	suggestionCount,
+}: {
+	score: number
+	suggestionCount: number
+}) {
+	emit("resume_scored", { score, suggestion_count: suggestionCount })
+}
+
 export function trackSignupCompleted({
 	method,
 }: {

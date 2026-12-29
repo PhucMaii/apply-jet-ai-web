@@ -8,6 +8,7 @@ import {
 	peekOAuthReturnPath,
 } from "@/lib/auth-oauth"
 import { ROUTES } from "@/lib/constants"
+import { isPostSignupPath } from "@/lib/resume-score/post-signup-path"
 import { trackSignupCompleted } from "@/lib/analytics"
 
 export function AuthCallbackPage() {
@@ -23,7 +24,7 @@ export function AuthCallbackPage() {
 			if (cancelled) return
 
 			if (result.success) {
-				if (peekOAuthReturnPath() === ROUTES.profile) {
+				if (isPostSignupPath(peekOAuthReturnPath())) {
 					trackSignupCompleted({ method: "google" })
 				}
 				navigate(getOAuthSuccessRedirectPath(), { replace: true })

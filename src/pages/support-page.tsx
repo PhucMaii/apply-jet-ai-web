@@ -11,6 +11,7 @@ import { SiteFooter } from "@/components/layout/site-footer"
 import { SiteHeader } from "@/components/layout/site-header"
 import { Button } from "@/components/ui/button"
 import { APP_NAME, LINKS, ROUTES, SUPPORT_EMAIL } from "@/lib/constants"
+import { OFFER_COPY } from "@/lib/offer-copy"
 import { cn } from "@/lib/utils"
 import { PAGE_META } from "@/lib/page-meta"
 import { useDocumentMeta } from "@/lib/use-document-meta"
@@ -41,7 +42,7 @@ const SUPPORT_CARDS = [
 		key: "billing",
 		title: "Plan & billing",
 		description:
-			"Upgrade, manage payment methods, or open the Stripe customer portal from your profile billing tab.",
+			`Buy a one-time pack, manage payment methods, or request a ${OFFER_COPY.refund.short} from your profile billing tab.`,
 		icon: CreditCard,
 		ctaLabel: "Open billing",
 		to: ROUTES.profile,

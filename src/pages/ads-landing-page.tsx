@@ -1,4 +1,3 @@
-import { useEffect } from "react"
 import { LandingPageContent } from "@/components/landing/landing-page-content"
 import { RedditAdsPixel } from "@/components/landing/reddit-ads-pixel"
 import { MarketingPageShell } from "@/components/layout/marketing-page-shell"
@@ -7,24 +6,16 @@ import { SiteHeader } from "@/components/layout/site-header"
 import { LandingCopyProvider } from "@/context/landing-copy-context"
 import { ADS_LANDING_COPY } from "@/lib/ads-landing-copy"
 import { applyLandingFeatureFlags } from "@/lib/landing-copy-features"
+import { useRegisterVisitor } from "@/hooks/use-register-visitor"
 import { useDocumentMeta } from "@/lib/use-document-meta"
-import { useUser } from "../../hooks/useUser"
 
 /**
  * Paid-ad landing page (`/lp/ads`).
- * Free-everywhere messaging, jobs-focused when PGWP is disabled.
+ * Free-everywhere messaging; regional copy is stripped when that flag is off.
  */
 export function AdsLandingPage() {
-	const { checkAndRegisterVisitor } = useUser()
-	const landingCopy = applyLandingFeatureFlags(ADS_LANDING_COPY)
-
-	useEffect(() => {
-		if (checkAndRegisterVisitor) {
-			checkAndRegisterVisitor()
-		}
-	}, [checkAndRegisterVisitor])
-
-	useDocumentMeta(landingCopy.meta)
+	useDocumentMeta(applyLandingFeatureFlags(ADS_LANDING_COPY).meta)
+	useRegisterVisitor()
 
 	return (
 		<LandingCopyProvider copy={ADS_LANDING_COPY}>

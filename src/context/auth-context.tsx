@@ -10,6 +10,8 @@ import {
 import type { Session, User } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
 import { env } from "@/lib/env"
+import { claimVisitorMatches } from "@/lib/resume-score/match-api"
+import { clearVisitorData } from "@/lib/resume-score/visitor-storage"
 import { useUser } from "../../hooks/useUser"
 
 interface AuthContextValue {
@@ -50,9 +52,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		const syncUserRow = (next: Session | null) => {
 			const u = next?.user
 			if (!u?.id) return
-			void initialUserSetup(buildInitialPayload(u)).catch((err) => {
-				console.error("Something went wrong syncing user row:", err)
-			})
+			void initialUserSetup(buildInitialPayload(u))
+				.then(claimVisitorMatches)
+				.catch((err) => {
+					console.error("Something went wrong syncing user row:", err)
+				})
 		}
 
 		void supabase.auth.getSession().then(({ data }) => {
@@ -77,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 	const signOut = useCallback(async () => {
 		if (!env.isSupabaseConfigured) return
+		clearVisitorData()
 		await supabase.auth.signOut()
 	}, [])
 

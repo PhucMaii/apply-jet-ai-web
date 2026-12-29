@@ -3,6 +3,7 @@ import type {
 	ExperienceBulletTierKey,
 	LandingNavItem,
 } from "@/lib/landing/landing-section"
+import { OFFER_COPY } from "@/lib/offer-copy"
 import { withPgwpLeaf } from "@/lib/pgwp-copy"
 
 export type { ExperienceBulletTierKey } from "@/lib/landing/landing-section"
@@ -333,17 +334,18 @@ export const LANDING_COPY = {
 		},
 	},
 	testimonials: {
-		eyebrow: "From people using ApplyJet",
-		title: "Fewer generic applications. More callbacks.",
+		eyebrow: OFFER_COPY.proof.eyebrow,
+		title: OFFER_COPY.proof.title,
+		description: OFFER_COPY.proof.description,
 	},
 	privacyTrust: {
 		statement: "Your resume stays private. We never sell your data.",
 	},
 	pricing: {
 		eyebrow: "Pricing",
-		title: "Free forever to build. Flexible options when you need more.",
+		title: "Free to build. One kit when you're applying in volume.",
 		description:
-			"The resume builder, PGWP tracker, live job-match scoring, and core suggestions stay free. Try AI at no cost, then pick monthly Pro or one-time credit packs when you need more.",
+			`The builder, live scoring, and core suggestions stay free. The ${OFFER_COPY.kit.name} is ${OFFER_COPY.kit.price} once: ${OFFER_COPY.kit.desc}`,
 		monthlyLabel: "Monthly",
 		oneTimeLabel: "One-time packs",
 		plans: {
@@ -389,22 +391,20 @@ export const LANDING_COPY = {
 					"10 AI generations",
 					"10 cover letters",
 					"10 resume downloads",
+					OFFER_COPY.refund.short,
 				],
 				cta: "Buy Intern Pack",
+				ctaSubtext: OFFER_COPY.refund.short,
 			},
 			juniorPack: {
-				name: "Junior Pack",
-				price: "$9.99",
-				period: "one-time",
-				desc: "More AI generations plus hiring contact searches.",
-				features: [
-					"50 AI generations",
-					"50 cover letters",
-					"50 resume downloads",
-					"25 hiring contacts",
-				],
-				cta: "Buy Junior Pack",
-				badge: "Most Popular",
+				name: OFFER_COPY.kit.name,
+				price: OFFER_COPY.kit.price,
+				period: OFFER_COPY.kit.period,
+				desc: OFFER_COPY.kit.desc,
+				features: [...OFFER_COPY.kit.features],
+				cta: OFFER_COPY.kit.cta,
+				badge: OFFER_COPY.kit.badge,
+				ctaSubtext: OFFER_COPY.kit.ctaSubtext,
 				highlight: true,
 			},
 			advancedPack: {
@@ -417,8 +417,10 @@ export const LANDING_COPY = {
 					"100 cover letters",
 					"100 resume downloads",
 					"50 hiring contacts",
+					OFFER_COPY.refund.short,
 				],
 				cta: "Buy Advanced Pack",
+				ctaSubtext: OFFER_COPY.refund.short,
 			},
 		},
 	},
@@ -450,7 +452,7 @@ export const LANDING_COPY = {
 			{
 				question: "Is the resume builder still free?",
 				answer:
-					"Yes. The builder, PGWP tracker, live scoring, and core match suggestions stay free. You can try AI, then upgrade to Pro or a one-time pack only if you need more.",
+					"Yes. The builder, live scoring, and core match suggestions stay free. You can try AI, then buy a one-time pack only if you need more.",
 			},
 		],
 	},

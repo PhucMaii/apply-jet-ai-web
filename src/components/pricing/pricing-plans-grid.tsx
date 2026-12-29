@@ -1,4 +1,5 @@
 import { useLandingCopy } from "@/context/landing-copy-context"
+import { FEATURES } from "@/lib/features"
 import {
 	getLandingPlanAction,
 	getProfilePlanAction,
@@ -56,14 +57,16 @@ function PlanGroup({
 }) {
 	return (
 		<div className="space-y-4">
-			<h3
-				className={cn(
-					"text-xs font-semibold uppercase tracking-[0.1em]",
-					variant === "landing" ? "text-ink" : "text-ink-subtle",
-				)}
-			>
-				{title}
-			</h3>
+			{title ? (
+				<h3
+					className={cn(
+						"text-xs font-semibold uppercase tracking-[0.1em]",
+						variant === "landing" ? "text-ink" : "text-ink-subtle",
+					)}
+				>
+					{title}
+				</h3>
+			) : null}
 			<div className={cn("grid items-stretch gap-5", gridClassName)}>
 				{plans.map((plan, index) => {
 					const isCurrentPlan =
@@ -109,18 +112,22 @@ export function PricingPlansGrid(props: PricingPlansGridProps) {
 		)
 	}
 
+	const showMonthlyPlans = FEATURES.monthlyPlans
+
 	return (
 		<div className={cn("space-y-10", className)}>
+			{showMonthlyPlans ? (
+				<PlanGroup
+					title={pricing.monthlyLabel}
+					plans={MONTHLY_PRICING_PLANS}
+					variant={variant}
+					gridClassName="lg:grid-cols-2"
+					currentPlanKey={currentPlanKey}
+					getAction={getAction}
+				/>
+			) : null}
 			<PlanGroup
-				title={pricing.monthlyLabel}
-				plans={MONTHLY_PRICING_PLANS}
-				variant={variant}
-				gridClassName="lg:grid-cols-2"
-				currentPlanKey={currentPlanKey}
-				getAction={getAction}
-			/>
-			<PlanGroup
-				title={pricing.oneTimeLabel}
+				title={showMonthlyPlans ? pricing.oneTimeLabel : ""}
 				plans={ONE_TIME_PRICING_PLANS}
 				variant={variant}
 				gridClassName="lg:grid-cols-3"

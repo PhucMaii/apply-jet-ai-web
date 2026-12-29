@@ -49,6 +49,11 @@ export function PrivacyPage() {
 										application content submitted by you
 									</li>
 									<li>
+										The resume and job description you add to our free resume
+										score, even before you create an account. If you then sign
+										up in the same browser, they move into your account
+									</li>
+									<li>
 										User preferences, settings, and saved responses
 									</li>
 									<li>

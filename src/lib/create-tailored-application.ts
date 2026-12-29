@@ -25,6 +25,10 @@ export type CreateTailoredApplicationInput =
 	  }
 	| {
 			userId: string
+			applicationId: string
+	  }
+	| {
+			userId: string
 			companyName: string
 			jobTitle: string
 			jobDescription: string
@@ -34,24 +38,10 @@ export type CreateTailoredApplicationInput =
 export async function invokeCreateTailoredApplication(
 	input: CreateTailoredApplicationInput,
 ): Promise<CreateTailoredApplicationResponse> {
-	const body =
-		"jobId" in input
-			? {
-					userId: input.userId,
-					jobId: input.jobId,
-				}
-			: {
-					userId: input.userId,
-					companyName: input.companyName,
-					jobTitle: input.jobTitle,
-					jobDescription: input.jobDescription,
-					jobUrl: input.jobUrl,
-				}
-
 	const { data, error } = await supabase.functions.invoke(
 		"create-tailored-application",
 		{
-			body,
+			body: input,
 			headers: {
 				"X-Secret-Key": env.xsecretkey,
 			},

@@ -5,7 +5,7 @@ export const USAGE_COPY = {
 	pageDescription:
 		"Track how much of your plan allowance you have used.",
 	freePlanHint:
-		"Resume builder is free forever. Starter includes free AI tries, cover letters, and downloads. Buy a one-time pack for more credits, or upgrade to Pro for unlimited access.",
+		"Resume builder is free forever. Starter includes free AI tries, cover letters, and downloads. Buy a one-time pack when you need more credits.",
 	proPlanHint:
 		"Your Pro plan includes unlimited generations, downloads, and HR contact search.",
 	unlimited: "Unlimited",
@@ -16,8 +16,9 @@ export const USAGE_COPY = {
 		"We could not load your usage yet. Try refreshing the page or contact support if this persists.",
 	upgradeTitle: "Need more generations?",
 	upgradeDescription:
-		"Upgrade to Pro for unlimited access, or buy a one-time credit pack from Billing.",
-	upgradeCta: "Upgrade to Pro",
+		"Buy a one-time pack from Billing. The Job Search Kit is the usual next step.",
+	upgradeCta: "See packs",
+	limitReached: "Buy a one-time pack to keep generating.",
 	loading: "Loading usage…",
 } as const
 

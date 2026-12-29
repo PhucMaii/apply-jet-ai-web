@@ -27,6 +27,7 @@ export const ROUTES = {
 	terms: "/terms",
 	support: "/support",
 	adsLanding: "/lp/ads",
+	resumeScore: "/resume-score",
 	blog: "/blog",
 	blogCategory: "/blog/category/:categorySlug",
 	blogHiring: "/blog/hiring",
@@ -70,6 +71,8 @@ export const EDGE_FUNCTIONS = {
 	draftReply: "draft-reply",
 	generateRedditMarketingWeek: "generate-reddit-marketing-week",
 	answerApplicationQuestion: "answer-application-question",
+	saveVisitorMatch: "save-visitor-match",
+	claimVisitorMatch: "claim-visitor-match",
 } as const
 
 export const SUPPORT_EMAIL = "support@applyjetai.com"

@@ -7,6 +7,7 @@ import { useAuth } from "@/context/auth-context"
 import { ROUTES } from "@/lib/constants"
 import { HomePage } from "@/pages/home-page"
 import { AdsLandingPage } from "@/pages/ads-landing-page"
+import { ResumeScorePage } from "@/pages/resume-score-page"
 import { LoginPage } from "@/pages/login-page"
 import { SignupPage } from "@/pages/signup-page"
 import { ApplicationsPage } from "@/pages/applications-page"
@@ -60,6 +61,7 @@ export function AppRoutes() {
 		<Routes>
 			<Route path={ROUTES.home} element={<HomePage />} />
 			<Route path={ROUTES.adsLanding} element={<AdsLandingPage />} />
+			<Route path={ROUTES.resumeScore} element={<ResumeScorePage />} />
 			<Route path={ROUTES.login} element={<LoginPage />} />
 			<Route path={ROUTES.signup} element={<SignupPage />} />
 			<Route path={ROUTES.authCallback} element={<AuthCallbackPage />} />

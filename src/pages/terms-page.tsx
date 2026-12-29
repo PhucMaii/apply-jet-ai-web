@@ -1,6 +1,7 @@
 import { SiteFooter } from "@/components/layout/site-footer"
 import { SiteHeader } from "@/components/layout/site-header"
 import { LINKS, SUPPORT_EMAIL } from "@/lib/constants"
+import { JOB_SEARCH_KIT_NAME, REFUND_DAYS } from "@/lib/offer-copy"
 import { PAGE_META } from "@/lib/page-meta"
 import { useDocumentMeta } from "@/lib/use-document-meta"
 
@@ -14,7 +15,7 @@ export function TermsPage() {
   <div className="mx-auto max-w-4xl px-6 py-12 sm:px-8 lg:px-10">
     <div className="mb-10 border-b border-gray-200 pb-6">
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Terms of Service</h1>
-      <p className="mt-3 text-sm text-gray-600">Effective Date: 03/04/2026</p>
+      <p className="mt-3 text-sm text-gray-600">Effective Date: 12/28/2026</p>
       <p className="mt-4 text-base leading-7 text-gray-700">
         Welcome to ApplyJet AI. By accessing or using our services, you agree to the following terms. Please read them carefully.
       </p>
@@ -82,15 +83,25 @@ export function TermsPage() {
       <section className="rounded-2xl border border-gray-200 bg-white p-6">
         <h2 className="text-xl font-semibold text-gray-900">6. Subscription &amp; Billing</h2>
         <p className="mt-3 text-base leading-7 text-gray-700">
-          ApplyJet AI offers paid subscription plans that provide access to premium features.
+          ApplyJet AI offers one-time packs that add generation credits and related tools. Existing monthly subscriptions, if any, keep their current billing rules.
         </p>
         <ul className="mt-4 list-disc space-y-2 pl-6 text-base leading-7 text-gray-700">
-          <li>Subscriptions may be billed on a recurring basis, such as monthly or yearly</li>
-          <li>You may cancel your subscription at any time</li>
-          <li>Access will continue until the end of the current billing period</li>
+          <li>One-time packs are billed once at checkout</li>
+          <li>Existing subscriptions may be cancelled at any time</li>
+          <li>Subscription access continues until the end of the current billing period</li>
         </ul>
         <p className="mt-4 text-base leading-7 text-gray-700">
-          Fees are non-refundable unless required by law.
+          One-time packs (including the {JOB_SEARCH_KIT_NAME}) may be refunded if you email{" "}
+          <a
+            href={LINKS.contactMail}
+            className="font-medium text-gray-900 underline-offset-4 hover:underline"
+          >
+            {SUPPORT_EMAIL}
+          </a>{" "}
+          within {REFUND_DAYS} days of purchase. One refund per purchase. We may ask for your account email so we can match the Stripe payment.
+        </p>
+        <p className="mt-3 text-base leading-7 text-gray-700">
+          Monthly subscriptions may be cancelled at any time. Access continues until the end of the current billing period. The unused remainder of a subscription period is not refunded unless required by law.
         </p>
       </section>
 

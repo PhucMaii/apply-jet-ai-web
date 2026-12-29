@@ -13,7 +13,7 @@ export const ATS_RESUME_KEYWORDS_POST: BlogPost = {
 		"Learn how to match ATS keywords for Canadian job postings without stuffing: mirror the posting's exact terms, attach them to real accomplishments, and avoid the overcorrection trap.",
 	publishedAt: "2026-08-20",
 	readingMinutes: 10,
-	tags: ["ATS", "resume keywords", "Canada jobs", "PGWP"],
+	tags: ["ATS", "resume keywords", "Canada jobs"],
 	coverImage: "/blog/ats-keywords.png",
 	coverImageAlt:
 		"Job seeker working on a laptop at a conference table",
@@ -135,7 +135,7 @@ export const ATS_RESUME_KEYWORDS_POST: BlogPost = {
 		},
 		{
 			type: "paragraph",
-			text: 'If you\'re applying in Canada as a recent grad or a PGWP holder, there\'s an extra layer to be careful with. A lot of job seekers, trying to compensate for the well documented "Canadian experience" bias, overcorrect by cramming their resume with every buzzword from the posting to seem like a stronger local fit. It has the opposite effect. What actually helps is naming real, specific Canadian context wherever you legitimately have it: the city or province you worked in, a Canadian company or client name, a local certification or program. That\'s a far stronger signal than an extra row of keywords, and it\'s honest instead of performative.',
+			text: 'If you\'re applying in Canada as a recent grad, there\'s an extra layer to be careful with. A lot of job seekers, trying to compensate for the well documented "Canadian experience" bias, overcorrect by cramming their resume with every buzzword from the posting to seem like a stronger local fit. It has the opposite effect. What actually helps is naming real, specific Canadian context wherever you legitimately have it: the city or province you worked in, a Canadian company or client name, a local certification or program. That\'s a far stronger signal than an extra row of keywords, and it\'s honest instead of performative.',
 		},
 		{
 			type: "heading",

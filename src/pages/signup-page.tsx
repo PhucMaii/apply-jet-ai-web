@@ -14,6 +14,7 @@ import {
 	markOAuthSignInPending,
 } from "@/lib/auth-oauth"
 import { APP_NAME, ROUTES } from "@/lib/constants"
+import { getPostSignupPath } from "@/lib/resume-score/post-signup-path"
 import { trackSignupCompleted, trackSignupStarted } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
 import { PAGE_META } from "@/lib/page-meta"
@@ -50,7 +51,7 @@ export function SignupPage() {
 	}
 
 	if (!isLoading && user) {
-		return <Navigate to={ROUTES.profile} replace />
+		return <Navigate to={getPostSignupPath()} replace />
 	}
 
 	async function handleOAuth(provider: "google") {
@@ -59,7 +60,7 @@ export function SignupPage() {
 		setPending(true)
 		trackSignupStarted({ source: "signup_page", method: "google" })
 		try {
-			markOAuthSignInPending(ROUTES.profile)
+			markOAuthSignInPending(getPostSignupPath())
 			const { error: oauthError } = await supabase.auth.signInWithOAuth({
 				provider,
 				options: { redirectTo: getOAuthRedirectUrl() },
@@ -144,7 +145,7 @@ export function SignupPage() {
 
 			trackSignupCompleted({ method: "email" })
 			toast.success("Welcome! Let's set up your profile.")
-			navigate(ROUTES.profile)
+			navigate(getPostSignupPath())
 		} catch (err) {
 			console.error("Something went wrong, sign up failed:", err)
 			setError(err instanceof Error ? err.message : "Unexpected error.")

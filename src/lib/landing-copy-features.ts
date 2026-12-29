@@ -1,15 +1,21 @@
 import { LANDING_SECTION_ID } from "@/lib/landing/landing-section"
 import type { LandingCopy } from "@/lib/landing-copy"
 import { FEATURES } from "@/lib/features"
+import {
+	JOB_SEARCH_KIT_NAME,
+	OFFER_COPY,
+	REFUND_DAYS,
+} from "@/lib/offer-copy"
 
 const JOBS_HERO = {
-	canadaMadeLabel: "Job search, simplified",
-	title: "Find jobs. Tailor your resume. Apply with confidence.",
+	canadaMadeLabel: "For international grads applying right now",
+	title: "Stop sending the same resume to every job.",
 	description:
-		"ApplyJet helps you discover roles, score your resume against the posting, and rewrite your real experience so employers and ATS systems can see the fit—then apply.",
+		"If callbacks have gone quiet, the posting isn't seeing your real experience. ApplyJet scores your resume against the job, rewrites the bullets that already happened, and tracks every apply.",
 	socialProofTagline:
-		"Browse jobs, score your resume live, and tailor before you apply.",
-	noCreditCardNote: "Free builder · Job matching · No credit card",
+		"Same experience, three ways to write it — see the rewrite below. No fake reviews.",
+	noCreditCardNote:
+		`Free to start · ${OFFER_COPY.refund.short} on packs · No credit card`,
 } as const
 
 function isRegionalMarketing(text: string): boolean {
@@ -171,24 +177,58 @@ export function applyLandingFeatureFlags(copy: LandingCopy): LandingCopy {
 		},
 		pricing: {
 			...copy.pricing,
+			title: "Free to build. One kit when you're applying in volume.",
+			description:
+				`The builder, live scoring, and core suggestions stay free. The ${JOB_SEARCH_KIT_NAME} is ${OFFER_COPY.kit.price} once: ${OFFER_COPY.kit.desc}`,
+			oneTimeLabel: "One-time",
+			plans: {
+				...copy.pricing.plans,
+				starter: {
+					...copy.pricing.plans.starter,
+					desc: "Free forever builder—plus free live scoring, match suggestions, and AI tries to start.",
+					ctaSubtext: JOBS_HERO.noCreditCardNote,
+				},
+			},
 		},
 		faq: {
 			...copy.faq,
-			items:
-				faqItems.length > 0
-					? faqItems
-					: [
-							{
-								question: "Is the resume builder still free?",
-								answer:
-									"Yes. The builder, live scoring, and core match suggestions stay free. Upgrade only if you need more AI, letters, or contacts.",
-							},
-							{
-								question: "Do you invent experience for me?",
-								answer:
-									"No. We rewrite and reframe the work you’ve already done so it matches the posting’s language—without inventing jobs you didn’t have.",
-							},
-						],
+			title: "Straight answers.",
+			items: [
+				...faqItems.filter(
+					(item) =>
+						item.question !== "Is the resume builder still free?",
+				),
+				{
+					question: "Is the resume builder still free?",
+					answer:
+						"Yes. The builder, live scoring, and core match suggestions stay free. Upgrade only if you need more AI, letters, or contacts.",
+				},
+				{
+					question: `What's in the ${JOB_SEARCH_KIT_NAME}?`,
+					answer:
+						`50 tailored resumes, 50 cover letters, 50 downloads, 25 hiring-contact searches, live hiring pages, and one resume review with Bin. ${OFFER_COPY.kit.price} once. ${OFFER_COPY.refund.short} if it isn't useful.`,
+				},
+				{
+					question: "Does Bin actually review my resume?",
+					answer:
+						"Yes. Buy the kit, then email your resume from the billing page. Bin reads it himself and sends notes, typically within a few business days. One review per kit — that's a real capacity limit, not a countdown timer.",
+				},
+				{
+					question: "Can I get a refund?",
+					answer:
+						`Yes on one-time packs. Email support within ${REFUND_DAYS} days of purchase.`,
+				},
+				{
+					question: "Do you invent experience for me?",
+					answer:
+						"No. We rewrite and reframe the work you’ve already done so it matches the posting’s language—without inventing jobs you didn’t have.",
+				},
+			],
+		},
+		privacyTrust: {
+			...copy.privacyTrust,
+			statement:
+				`Your resume stays private. We never sell your data. ${OFFER_COPY.refund.short} on one-time packs.`,
 		},
 		finalCta: {
 			...copy.finalCta,

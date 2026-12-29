@@ -6,12 +6,15 @@
  *   { userId, jobId }
  * Body (manual paste):
  *   { userId, companyName, jobTitle, jobDescription, jobUrl? }
+ * Body (application saved earlier without a resume, e.g. a claimed score):
+ *   { userId, applicationId }
  *
  * Returns: { applicationId, appResumeId, tailorStatus, tailoredCount, failedCount }
  */
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
+import { getCallerUserId } from "../_shared/caller.ts"
 import { jsonResponse } from "../_shared/stripe-cors.ts"
 import { initializeAppResumeFromProfile } from "../_shared/initialize-app-resume.ts"
 import {
@@ -35,6 +38,7 @@ type TailorStatus = "pending" | "tailoring" | "ready" | "partial" | "failed"
 
 interface CreateTailoredApplicationBody {
 	userId: string
+	applicationId?: string
 	jobId?: number | string
 	companyName?: string
 	jobTitle?: string
@@ -409,6 +413,66 @@ async function resolveJobInput(
 	}
 }
 
+async function loadSavedApplicationJob(
+	// deno-lint-ignore no-explicit-any
+	supabase: any,
+	{ applicationId, userId }: { applicationId: string; userId: string },
+): Promise<ResolvedJobInput> {
+	const { data, error } = await supabase
+		.from("applications")
+		.select("job_id, company_name, job_title, job_url, job_description")
+		.eq("id", applicationId)
+		.eq("user_id", userId)
+		.maybeSingle()
+
+	if (error || !data) {
+		console.error("Something went wrong loading application:", error)
+		throw new Error("Application not found")
+	}
+
+	const jdText = jobDescriptionPlainText(data.job_description)
+	if (!jdText) throw new Error("This job needs a description to tailor")
+
+	return {
+		jobId: data.job_id,
+		companyName: data.company_name ?? "",
+		jobTitle: data.job_title ?? "",
+		jobUrl: data.job_url,
+		jdText,
+	}
+}
+
+async function findAppResumeId(
+	// deno-lint-ignore no-explicit-any
+	supabase: any,
+	applicationId: string,
+): Promise<string | null> {
+	const { data, error } = await supabase
+		.from("app_resumes")
+		.select("id")
+		.eq("application_id", applicationId)
+		.limit(1)
+		.maybeSingle()
+	if (error) throw error
+	return data?.id ?? null
+}
+
+function markApplicationTailoring(
+	// deno-lint-ignore no-explicit-any
+	supabase: any,
+	applicationId: string,
+) {
+	return supabase
+		.from("applications")
+		.update({
+			tailor_status: "tailoring" satisfies TailorStatus,
+			updated_at: new Date().toISOString(),
+		})
+		.eq("id", applicationId)
+		.select("id")
+		.single()
+}
+
 Deno.serve(async (req) => {
 	if (req.method === "OPTIONS") {
 		return jsonResponse({ message: "OK" }, 200)
@@ -448,16 +512,29 @@ Deno.serve(async (req) => {
 
 		const supabase = createClient(supabaseUrl, serviceRoleKey)
 
+		// The secret key ships in the web app, so it can't prove who is calling.
+		if ((await getCallerUserId(supabase, req)) !== userId) {
+			return jsonResponse({ error: "Sign in to tailor this job" }, 403)
+		}
+
+		const savedApplicationId =
+			typeof body.applicationId === "string" ? body.applicationId.trim() : ""
+
 		let resolved: ResolvedJobInput
 		try {
-			resolved = await resolveJobInput(supabase, body)
+			resolved = savedApplicationId
+				? await loadSavedApplicationJob(supabase, {
+						applicationId: savedApplicationId,
+						userId,
+					})
+				: await resolveJobInput(supabase, body)
 		} catch (resolveError) {
 			const message =
 				resolveError instanceof Error
 					? resolveError.message
 					: "Invalid job input"
 			const status =
-				message === "Job not found"
+				message === "Job not found" || message === "Application not found"
 					? 404
 					: message.includes("description")
 						? 400
@@ -465,20 +542,36 @@ Deno.serve(async (req) => {
 			return jsonResponse({ error: message }, status)
 		}
 
-		const { data: application, error: insertError } = await supabase
-			.from("applications")
-			.insert({
-				user_id: userId,
-				company_name: resolved.companyName,
-				job_title: resolved.jobTitle,
-				job_url: resolved.jobUrl,
-				job_description: resolved.jdText,
-				job_id: resolved.jobId,
-				status: "Generated",
-				tailor_status: "tailoring" satisfies TailorStatus,
-			})
-			.select("id")
-			.single()
+		if (savedApplicationId) {
+			const existingResumeId = await findAppResumeId(
+				supabase,
+				savedApplicationId,
+			)
+			if (existingResumeId) {
+				return jsonResponse({
+					applicationId: savedApplicationId,
+					appResumeId: existingResumeId,
+					tailorStatus: "ready" satisfies TailorStatus,
+				})
+			}
+		}
+
+		const { data: application, error: insertError } = savedApplicationId
+			? await markApplicationTailoring(supabase, savedApplicationId)
+			: await supabase
+					.from("applications")
+					.insert({
+						user_id: userId,
+						company_name: resolved.companyName,
+						job_title: resolved.jobTitle,
+						job_url: resolved.jobUrl,
+						job_description: resolved.jdText,
+						job_id: resolved.jobId,
+						status: "Generated",
+						tailor_status: "tailoring" satisfies TailorStatus,
+					})
+					.select("id")
+					.single()
 
 		if (insertError || !application?.id) {
 			console.error(

@@ -16,7 +16,13 @@ import {
 import {
 	PricingPlansGrid,
 } from "@/components/pricing/pricing-plans-grid"
+import { ProfileKitReviewCard } from "@/components/profile/profile-kit-review-card"
 import { DASHBOARD_THEME } from "@/lib/dashboard-theme"
+import { FEATURES } from "@/lib/features"
+import {
+	JOB_SEARCH_KIT_SHORT_NAME,
+	OFFER_COPY,
+} from "@/lib/offer-copy"
 import { env } from "@/lib/env"
 import { EMPTY_DISPLAY } from "@/lib/profile-defaults"
 import {
@@ -58,8 +64,9 @@ export function ProfileBillingPanel({
 	const PlanIcon = planPresentation.Icon
 	const StatusIcon = statusPresentation.Icon
 
-	const stripeConfigWarning =
-		!env.isStripePriceConfigured || !env.isStripePacksConfigured
+	const stripeConfigWarning = FEATURES.monthlyPlans
+		? !env.isStripePriceConfigured || !env.isStripePacksConfigured
+		: !env.isStripePacksConfigured
 
 	return (
 		<div className="space-y-6">
@@ -82,17 +89,36 @@ export function ProfileBillingPanel({
 							DASHBOARD_THEME.cardDescription,
 						)}
 					>
-						Compare plans below. Pro is billed monthly through{" "}
-						<a
-							href="https://docs.stripe.com/payments/checkout"
-							className={DASHBOARD_THEME.link}
-							target="_blank"
-							rel="noreferrer"
-						>
-							Stripe Checkout
-						</a>
-						. Intern, Junior, and Advanced packs are one-time credit
-						top-ups with no subscription.
+						{FEATURES.monthlyPlans ? (
+							<>
+								Compare plans below. Pro is billed monthly through{" "}
+								<a
+									href="https://docs.stripe.com/payments/checkout"
+									className={DASHBOARD_THEME.link}
+									target="_blank"
+									rel="noreferrer"
+								>
+									Stripe Checkout
+								</a>
+								. Intern Pack, the {JOB_SEARCH_KIT_SHORT_NAME}, and
+								Advanced Pack are one-time — {OFFER_COPY.refund.short},
+								no subscription.
+							</>
+						) : (
+							<>
+								Buy a one-time pack through{" "}
+								<a
+									href="https://docs.stripe.com/payments/checkout"
+									className={DASHBOARD_THEME.link}
+									target="_blank"
+									rel="noreferrer"
+								>
+									Stripe Checkout
+								</a>
+								. Intern Pack, the {JOB_SEARCH_KIT_SHORT_NAME}, and
+								Advanced Pack include a {OFFER_COPY.refund.short}.
+							</>
+						)}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-6">
@@ -187,10 +213,14 @@ export function ProfileBillingPanel({
 							/>
 							<p className="min-w-0 leading-relaxed">
 								Set{" "}
-								<code className={DASHBOARD_THEME.code}>
-									VITE_STRIPE_PRICE_PRO
-								</code>
-								,{" "}
+								{FEATURES.monthlyPlans ? (
+									<>
+										<code className={DASHBOARD_THEME.code}>
+											VITE_STRIPE_PRICE_PRO
+										</code>
+										,{" "}
+									</>
+								) : null}
 								<code className={DASHBOARD_THEME.code}>
 									VITE_STRIPE_PRICE_INTERN_PACK
 								</code>
@@ -209,14 +239,17 @@ export function ProfileBillingPanel({
 				</CardContent>
 			</Card>
 
+			<ProfileKitReviewCard />
+
 			<Card variant="solid" className={DASHBOARD_THEME.card}>
 				<CardHeader className="pb-4">
 					<CardTitle className="font-display text-lg text-neutral-900">
-						Choose a plan
+						{FEATURES.monthlyPlans ? "Choose a plan" : "Choose a pack"}
 					</CardTitle>
 					<CardDescription className={DASHBOARD_THEME.cardDescription}>
-						Start on Starter, buy a one-time credit pack, or go Pro for
-						unlimited access.
+						{FEATURES.monthlyPlans
+							? `Start on Starter, buy the ${JOB_SEARCH_KIT_SHORT_NAME} for volume plus Bin's review, or go Pro for unlimited access.`
+							: `Buy the ${JOB_SEARCH_KIT_SHORT_NAME} for volume plus Bin's review, or pick Intern or Advanced Pack.`}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-6">

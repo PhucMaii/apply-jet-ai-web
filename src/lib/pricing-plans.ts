@@ -1,5 +1,7 @@
 import { ROUTES } from "@/lib/constants"
+import { FEATURES } from "@/lib/features"
 import { LANDING_COPY } from "@/lib/landing-copy"
+import { applyLandingFeatureFlags } from "@/lib/landing-copy-features"
 import { env } from "@/lib/env"
 import type { SubscriptionRow } from "@/types/database"
 
@@ -38,7 +40,7 @@ export interface PricingPlanAction {
 	variant?: "default" | "secondary" | "outline"
 }
 
-const { plans } = LANDING_COPY.pricing
+const { plans } = applyLandingFeatureFlags(LANDING_COPY).pricing
 
 export const MONTHLY_PRICING_PLAN_ORDER = ["starter", "pro"] as const satisfies readonly PricingPlanKey[]
 
@@ -139,7 +141,7 @@ export function getProfilePlanAction(
 	if (planKey === "starter") return null
 
 	if (isOneTimePackKey(planKey)) {
-		if (currentPlanKey === "pro") return null
+		if (FEATURES.monthlyPlans && currentPlanKey === "pro") return null
 
 		return {
 			label: plan.cta ?? `Buy ${plan.name}`,

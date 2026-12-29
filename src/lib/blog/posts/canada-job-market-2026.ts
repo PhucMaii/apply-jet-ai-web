@@ -10,13 +10,12 @@ export const CANADA_JOB_MARKET_POST: BlogPost = {
 	seoTitle:
 		"Canada Job Market for International Grads 2026 | ApplyJet",
 	seoDescription:
-		"A clear-eyed 2026 read on Canada's job market for international grads: unemployment, overqualification, tech hiring, the PGWP factor, and what actually moves the needle.",
+		"A clear-eyed 2026 read on Canada's job market for international grads: unemployment, overqualification, tech hiring, and what actually moves the needle.",
 	publishedAt: "2026-08-21",
 	readingMinutes: 11,
 	tags: [
 		"Canada jobs",
 		"international grads",
-		"PGWP",
 		"hiring trends",
 		"tech jobs",
 	],
@@ -24,7 +23,6 @@ export const CANADA_JOB_MARKET_POST: BlogPost = {
 	coverImageAlt:
 		"Browsing job listings on a laptop and phone during a job search",
 	relatedSlugs: [
-		"pgwp-explained-calmly-what-to-do-while-you-wait",
 		"what-canadian-tech-recruiters-want-in-six-seconds",
 		"ats-resume-keywords-canada-without-stuffing",
 	],
@@ -79,23 +77,6 @@ export const CANADA_JOB_MARKET_POST: BlogPost = {
 		{
 			type: "paragraph",
 			text: "There's also a structural shift worth knowing about: more Canadian tech employers are leaning on contract and flexible hiring instead of committing to full time headcount right away. Annoying if you want stability immediately, but it's also a real door in. A contract role that turns into something permanent is a very common path right now, and it's worth taking seriously instead of holding out only for full time postings.",
-		},
-		{
-			type: "heading",
-			level: 2,
-			text: "The PGWP factor changes your competition, not your odds",
-		},
-		{
-			type: "paragraph",
-			text: "Post Graduation Work Permit eligibility rules tightened over the past couple of years, and new international student and work permit numbers have dropped sharply as a result, down roughly 70 percent in some categories compared to a couple of years ago. That sounds alarming out of context, but for anyone who already holds a PGWP or is finishing school now, it actually means something slightly different: fewer new entrants competing for the same PGWP eligible roles going forward.",
-		},
-		{
-			type: "paragraph",
-			text: "This isn't a loophole or a guarantee. It's just useful context so you're not assuming the entire international grad population is your direct competition. A lot of your actual competitors are Canadian grads and other core aged workers who are also applying more broadly than they used to, according to the same labour force data showing rising competition across the board.",
-		},
-		{
-			type: "paragraph",
-			text: "We're not immigration consultants, and none of this is meant as advice on your PGWP status or eligibility. If you have questions there, talk to a licensed immigration consultant. What we can tell you is what this means for your job search specifically.",
 		},
 		{
 			type: "heading",

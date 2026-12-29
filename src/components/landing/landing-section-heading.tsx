@@ -6,8 +6,8 @@ interface LandingSectionHeadingProps {
 	title: string
 	description?: ReactNode
 	align?: "left" | "center"
-	/** Heading level — sections use h2, nested blocks use h3. */
-	as?: "h2" | "h3"
+	/** Heading level — pages use h1, sections h2, nested blocks h3. */
+	as?: "h1" | "h2" | "h3"
 	className?: string
 }
 
@@ -35,9 +35,9 @@ export function LandingSectionHeading({
 			<Heading
 				className={cn(
 					"mt-3 font-display font-medium tracking-tight text-ink text-balance",
-					Heading === "h2"
-						? "text-3xl leading-[1.15] sm:text-4xl"
-						: "text-2xl leading-snug sm:text-[1.75rem]",
+					Heading === "h3"
+						? "text-2xl leading-snug sm:text-[1.75rem]"
+						: "text-3xl leading-[1.15] sm:text-4xl",
 				)}
 			>
 				{title}

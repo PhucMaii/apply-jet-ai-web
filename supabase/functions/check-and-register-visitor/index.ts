@@ -132,5 +132,5 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: insertError.message }, 500, headers);
   }
 
-  return jsonResponse({ success: true }, 200, headers);
+  return jsonResponse({ data: { anonId: anon_id } }, 200, headers);
 });

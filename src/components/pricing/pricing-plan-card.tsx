@@ -24,8 +24,8 @@ interface PricingPlanCardProps {
 
 const CARD_LAYOUT = {
 	badge: "h-6",
-	title: "min-h-8",
-	description: "min-h-[4.5rem]",
+	title: "min-h-[3.5rem]",
+	description: "min-h-[5.25rem]",
 	price: "min-h-10",
 	featureRow: "min-h-[2.75rem]",
 	ctaBlock: "min-h-[4.25rem]",

@@ -13,7 +13,7 @@ export const TECH_RECRUITERS_POST: BlogPost = {
 		"Learn what Canadian tech recruiters scan for in six seconds: clear titles, a matching top third, Canadian-experience signals, numbers over adjectives, and scannable formatting.",
 	publishedAt: "2026-08-22",
 	readingMinutes: 10,
-	tags: ["tech recruiting", "Canada", "resume", "software jobs", "PGWP"],
+	tags: ["tech recruiting", "Canada", "resume", "software jobs"],
 	coverImage: "/blog/tech-recruiters.png",
 	coverImageAlt:
 		"Recruiter interviewing a candidate across a desk in a modern office",
@@ -68,7 +68,7 @@ export const TECH_RECRUITERS_POST: BlogPost = {
 		},
 		{
 			type: "paragraph",
-			text: 'We should say this clearly, because it\'s one of the most common frustrations for new grads and PGWP holders: yes, "Canadian experience" is a real and slightly annoying bias in this market. But you can work around it faster than you\'d think. Local internships, co-ops, freelance clients, open source contributions with real collaborators, even volunteer tech work for a Canadian nonprofit all count. Recruiters aren\'t necessarily looking for a specific flag. They\'re looking for evidence you already know how teams, timelines, and workplace norms function here. Give them that evidence anywhere you can find it.',
+			text: 'We should say this clearly, because it\'s one of the most common frustrations for new grads: yes, "Canadian experience" is a real and slightly annoying bias in this market. But you can work around it faster than you\'d think. Local internships, co-ops, freelance clients, open source contributions with real collaborators, even volunteer tech work for a Canadian nonprofit all count. Recruiters aren\'t necessarily looking for a specific flag. They\'re looking for evidence you already know how teams, timelines, and workplace norms function here. Give them that evidence anywhere you can find it.',
 		},
 		{
 			type: "heading",

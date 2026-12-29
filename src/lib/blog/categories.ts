@@ -3,6 +3,7 @@ import {
 	type BlogCategory,
 	type BlogCategorySlug,
 } from "@/lib/blog/types"
+import { isVisibleBlogCategory } from "@/lib/blog/visibility"
 
 export const BLOG_CATEGORIES: readonly BlogCategory[] = [
 	{
@@ -96,13 +97,20 @@ export const BLOG_CATEGORIES: readonly BlogCategory[] = [
 ] as const
 
 export function getAllBlogCategories(): BlogCategory[] {
-	return [...BLOG_CATEGORIES]
+	return BLOG_CATEGORIES.filter((category) =>
+		isVisibleBlogCategory(category.slug),
+	)
 }
 
 export function getBlogCategory(slug: string): BlogCategory | undefined {
-	return BLOG_CATEGORIES.find((category) => category.slug === slug)
+	const category = BLOG_CATEGORIES.find((entry) => entry.slug === slug)
+	if (!category || !isVisibleBlogCategory(category.slug)) return undefined
+	return category
 }
 
 export function isBlogCategorySlug(slug: string): slug is BlogCategorySlug {
-	return BLOG_CATEGORIES.some((category) => category.slug === slug)
+	return BLOG_CATEGORIES.some(
+		(category) =>
+			category.slug === slug && isVisibleBlogCategory(category.slug),
+	)
 }

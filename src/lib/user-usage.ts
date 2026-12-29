@@ -108,3 +108,21 @@ export function getExhaustedMetricCount(metrics: UsageMetricView[]): number {
 export function getLowRemainingMetricCount(metrics: UsageMetricView[]): number {
 	return metrics.filter((metric) => metric.status === "warning").length
 }
+
+export function remainingFindHrCredits(usage: UserUsageRow | null): number {
+	if (!usage) return 0
+	const used = usage.find_hr_used ?? usage.find_hr_usage ?? 0
+	const limit = usage.find_hr_limit ?? 0
+	return Math.max(0, limit - used)
+}
+
+export function canUseHiringContacts({
+	isPro,
+	usage,
+}: {
+	isPro: boolean
+	usage: UserUsageRow | null
+}): boolean {
+	if (isPro) return true
+	return remainingFindHrCredits(usage) > 0
+}

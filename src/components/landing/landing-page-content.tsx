@@ -8,7 +8,8 @@ import { HowItWorks } from "@/components/landing/how-it-works"
 import { JobsPreviewSection } from "@/components/landing/jobs-preview-section"
 import { PgwpFeatureSection } from "@/components/landing/pgwp-feature-section"
 import { PricingSection } from "@/components/landing/pricing-section"
-import { TestimonialsSection } from "@/components/landing/testimonials-section"
+import { OfferProofSection } from "@/components/landing/offer-proof-section"
+import { ResumeScoreSection } from "@/components/resume-score/resume-score-section"
 import { TrustStrip } from "@/components/landing/trust-strip"
 import { FEATURES } from "@/lib/features"
 
@@ -23,13 +24,14 @@ export function LandingPageContent({
 		<>
 			<HeroSection />
 			<TrustStrip />
+			<ResumeScoreSection />
 			<HowItWorks />
 			<FeaturesSection />
 			<JobsPreviewSection />
 			{FEATURES.pgwp ? <PgwpFeatureSection /> : null}
 			<ExperienceBulletsSection />
 			{FEATURES.pgwp ? <BuiltForCanadaSection /> : null}
-			<TestimonialsSection />
+			<OfferProofSection />
 			{showPricing ? <PricingSection /> : null}
 			<FaqSection />
 			<FinalCta />

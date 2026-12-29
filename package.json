@@ -31,6 +31,7 @@
 		"framer-motion": "^12.38.0",
 		"lodash": "^4.18.1",
 		"lucide-react": "^0.577.0",
+		"mammoth": "^1.13.1",
 		"pdfjs-dist": "^5.5.207",
 		"react": "^19.2.4",
 		"react-dom": "^19.2.4",

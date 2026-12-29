@@ -7,7 +7,7 @@ interface EmptyStateProps {
 	description?: string
 	/** Small icon tile. Ignored when `illustration` is provided. */
 	icon?: LucideIcon
-	/** Larger artwork, e.g. the beaver mascot for first-run states. */
+	/** Larger artwork for first-run states. */
 	illustration?: ReactNode
 	actions?: ReactNode
 	/** `card` draws its own border; `plain` sits inside an existing surface. */

@@ -1,5 +1,10 @@
 /** Title + meta description for static public pages. Blog meta lives in `lib/blog`. */
 export const PAGE_META = {
+	resumeScore: {
+		title: "Free Resume Match Score for Any Job | ApplyJet",
+		description:
+			"Upload your resume, paste a job description and see your match score with the fixes that raise it most. Free, no account needed.",
+	},
 	jobs: {
 		title: "Browse Jobs & Tailor Your Resume in One Click | ApplyJet",
 		description:

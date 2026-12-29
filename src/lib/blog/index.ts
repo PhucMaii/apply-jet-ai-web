@@ -16,6 +16,10 @@ export {
 	getRelatedBlogPosts,
 } from "@/lib/blog/posts/index"
 export { BLOG_CATEGORY_SLUG } from "@/lib/blog/types"
+export {
+	isVisibleBlogCategory,
+	isVisibleBlogPost,
+} from "@/lib/blog/visibility"
 export type {
 	BlogBlock,
 	BlogCategory,

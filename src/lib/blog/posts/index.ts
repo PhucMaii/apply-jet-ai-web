@@ -15,6 +15,7 @@ import { PGWP_CALM_GUIDE_POST } from "@/lib/blog/posts/pgwp-explained-calmly"
 import { AI_RESUME_POST } from "@/lib/blog/posts/should-you-use-ai-to-write-your-resume"
 import { TOUGH_MARKET_POST } from "@/lib/blog/posts/why-the-job-market-feels-so-hard"
 import type { BlogCategorySlug, BlogPost } from "@/lib/blog/types"
+import { isVisibleBlogPost } from "@/lib/blog/visibility"
 
 /** Single registry — add new posts here to publish. Every post is public. */
 export const BLOG_POSTS: readonly BlogPost[] = [
@@ -40,19 +41,22 @@ function byNewest(a: BlogPost, b: BlogPost): number {
 }
 
 export function getAllBlogPosts(): BlogPost[] {
-	return [...BLOG_POSTS].sort(byNewest)
+	return BLOG_POSTS.filter(isVisibleBlogPost).sort(byNewest)
 }
 
 export function getBlogPostBySlug(slug: string): BlogPost | undefined {
-	return BLOG_POSTS.find((entry) => entry.slug === slug)
+	const post = BLOG_POSTS.find((entry) => entry.slug === slug)
+	if (!post || !isVisibleBlogPost(post)) return undefined
+	return post
 }
 
 export function getBlogPostsByCategory(
 	categorySlug: BlogCategorySlug,
 ): BlogPost[] {
-	return BLOG_POSTS.filter((post) => post.categorySlug === categorySlug).sort(
-		byNewest,
-	)
+	return BLOG_POSTS.filter(
+		(post) =>
+			post.categorySlug === categorySlug && isVisibleBlogPost(post),
+	).sort(byNewest)
 }
 
 export function getRelatedBlogPosts(post: BlogPost, limit = 3): BlogPost[] {

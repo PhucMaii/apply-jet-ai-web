@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card"
 import { useUserUsage } from "@/hooks/use-user-usage"
 import { DASHBOARD_THEME } from "@/lib/dashboard-theme"
+import { FEATURES } from "@/lib/features"
 import { getPlanPresentation } from "@/lib/profile-presentation"
 import { USAGE_COPY } from "@/lib/usage-copy"
 import {
@@ -109,8 +110,8 @@ export function ProfileUsagePanel({
 							role="status"
 						>
 							You have reached the limit on {exhaustedCount}{" "}
-							{exhaustedCount === 1 ? "feature" : "features"}. Upgrade to
-							Pro to keep generating.
+							{exhaustedCount === 1 ? "feature" : "features"}.{" "}
+							{USAGE_COPY.limitReached}
 						</div>
 					) : null}
 
@@ -165,7 +166,7 @@ export function ProfileUsagePanel({
 								type="button"
 								className="gap-2"
 								disabled={billingBusy}
-								onClick={onSubscribe}
+								onClick={FEATURES.monthlyPlans ? onSubscribe : onOpenBilling}
 							>
 								{billingBusy ? (
 									<Loader2 className="size-4 animate-spin" aria-hidden />
@@ -174,9 +175,11 @@ export function ProfileUsagePanel({
 								)}
 								{USAGE_COPY.upgradeCta}
 							</Button>
-							<Button variant="outline" type="button" onClick={onOpenBilling}>
-								View billing
-							</Button>
+							{FEATURES.monthlyPlans ? (
+								<Button variant="outline" type="button" onClick={onOpenBilling}>
+									View billing
+								</Button>
+							) : null}
 						</div>
 					</CardContent>
 				</Card>

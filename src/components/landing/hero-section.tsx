@@ -1,5 +1,4 @@
 import { motion, useReducedMotion } from "framer-motion"
-import { Link } from "react-router-dom"
 import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CanadaMadeBadge } from "@/components/landing/canada-made-badge"
@@ -7,11 +6,11 @@ import { HeroProductMockup } from "@/components/landing/hero-product-mockup"
 import { LandingSignupLink } from "@/components/landing/landing-signup-link"
 import { StarRating } from "@/components/landing/star-rating"
 import { useLandingCopy } from "@/context/landing-copy-context"
-import { ROUTES } from "@/lib/constants"
 import { FEATURES } from "@/lib/features"
 import { LANDING_EASE_OUT } from "@/lib/landing-motion"
+import { RESUME_SCORE_SECTION_ID } from "@/lib/resume-score/copy"
 
-const HERO_SECONDARY_CTA = "Browse open jobs" as const
+const HERO_SECONDARY_CTA = "Score my resume free" as const
 
 export function HeroSection() {
 	const reduceMotion = useReducedMotion()
@@ -67,21 +66,29 @@ export function HeroSection() {
 								</LandingSignupLink>
 							</Button>
 							<Button size="lg" variant="ghost" asChild>
-								<Link to={ROUTES.jobs}>{HERO_SECONDARY_CTA}</Link>
+								<a href={`#${RESUME_SCORE_SECTION_ID}`}>{HERO_SECONDARY_CTA}</a>
 							</Button>
 						</div>
 						<p className="mt-3 text-sm text-ink-subtle">
 							{hero.noCreditCardNote}
 						</p>
-						<div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-hairline pt-5">
-							<StarRating
-								rating={hero.socialProof.rating}
-								size="md"
-								showValue
-							/>
-							<span className="text-sm text-ink-muted">
-								{hero.socialProof.label}
-							</span>
+						<div className="mt-8 border-t border-hairline pt-5">
+							{FEATURES.pgwp ? (
+								<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+									<StarRating
+										rating={hero.socialProof.rating}
+										size="md"
+										showValue
+									/>
+									<span className="text-sm text-ink-muted">
+										{hero.socialProof.label}
+									</span>
+								</div>
+							) : (
+								<p className="text-sm leading-relaxed text-ink-muted">
+									{hero.socialProof.tagline}
+								</p>
+							)}
 						</div>
 					</motion.div>
 				</div>

@@ -2,10 +2,14 @@ import { useCallback, useState } from "react"
 
 const ANON_ID_KEY = "anonId"
 
+export function getVisitorAnonId(): string | null {
+  return localStorage.getItem(ANON_ID_KEY)
+}
+
 export function useVisitorAnonId() {
   const [anonId, setAnonIdState] = useState<string | null>(() => {
     if (typeof window === "undefined") return null
-    return localStorage.getItem(ANON_ID_KEY)
+    return getVisitorAnonId()
   })
 
   const setAnonId = useCallback((id: string | null) => {

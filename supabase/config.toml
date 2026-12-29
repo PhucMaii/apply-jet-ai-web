@@ -28,6 +28,24 @@ entrypoint = "./functions/check-and-register-visitor/index.ts"
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/check-and-register-visitor/*.html" ]
 
+[functions.save-visitor-match]
+enabled = true
+verify_jwt = true
+import_map = "./functions/save-visitor-match/deno.json"
+entrypoint = "./functions/save-visitor-match/index.ts"
+
+[functions.claim-visitor-match]
+enabled = true
+verify_jwt = true
+import_map = "./functions/claim-visitor-match/deno.json"
+entrypoint = "./functions/claim-visitor-match/index.ts"
+
+[functions.prefill-with-resume]
+enabled = true
+verify_jwt = true
+import_map = "./functions/prefill-with-resume/deno.json"
+entrypoint = "./functions/prefill-with-resume/index.ts"
+
 [functions.trial-resume]
 enabled = true
 verify_jwt = true
