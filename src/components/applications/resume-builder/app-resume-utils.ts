@@ -265,9 +265,23 @@ export function formatEducationDates(
 	return ""
 }
 
+/** Stored dates: YYYY, YYYY-MM or YYYY-MM-DD, with an optional time. */
+const STORED_DATE_PATTERN = /^(\d{4})(?:-(\d{2})(?:-\d{2}(?:T.*)?)?)?$/
+
+/**
+ * Reads stored dates as calendar dates. `new Date("2023-01-01")` means
+ * midnight UTC, which prints as December 2022 anywhere west of London.
+ */
+function parseCalendarDate(value: string): Date {
+	const match = STORED_DATE_PATTERN.exec(value.trim())
+	if (!match) return new Date(value)
+	const [, year, month = "01"] = match
+	return new Date(Number(year), Number(month) - 1, 1)
+}
+
 function formatMonthYear(value: string | null): string {
 	if (!value) return ""
-	const date = new Date(value)
+	const date = parseCalendarDate(value)
 	if (Number.isNaN(date.getTime())) return value
 	return date.toLocaleDateString(undefined, {
 		month: "long",
