@@ -7,6 +7,7 @@ import {
 	Gauge,
 	GraduationCap,
 	Link2,
+	ShieldCheck,
 	UserRound,
 	Wrench,
 } from "lucide-react"
@@ -51,4 +52,5 @@ export const PROFILE_SECTION_META: Record<ProfileSection, ProfileNavMeta> = {
 export const PROFILE_ACCOUNT_META = {
 	usage: { label: "Usage", Icon: Gauge },
 	billing: { label: "Plan & billing", Icon: CreditCard },
+	privacy: { label: "Privacy", Icon: ShieldCheck },
 } as const satisfies Record<string, ProfileNavMeta>

@@ -27,6 +27,7 @@ import {
 	hasTrackedJobApplyClick,
 	trackJobApplyClick,
 } from "@/lib/job-clicks"
+import { JOB_INTEREST_KIND, recordJobInterest } from "@/lib/job-interest"
 import { JOBS_COPY } from "@/lib/jobs-copy"
 import {
 	formatJobPostedAt,
@@ -83,6 +84,12 @@ export function JobDetailPanel({
 
 	function handleApplyClick() {
 		if (!job) return
+		if (user) {
+			void recordJobInterest({
+				kind: JOB_INTEREST_KIND.apply,
+				jobId: job.id,
+			})
+		}
 		if (!hasTrackedJobApplyClick(job.id)) {
 			const optimistic = clicks + 1
 			setClicks(optimistic)

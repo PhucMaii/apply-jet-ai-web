@@ -1035,6 +1035,23 @@ export type Database = {
         }
         Relationships: []
       }
+      user_job_interests: {
+        Row: {
+          created_at: string
+          created_on: string
+          id: number
+          job_id: number | null
+          job_location: string | null
+          job_title: string | null
+          kind: string
+          search_location: string | null
+          search_title: string | null
+          user_id: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       user_links: {
         Row: {
           created_at: string | null
@@ -1572,6 +1589,15 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      record_job_interest: {
+        Args: {
+          p_job_id?: number
+          p_kind: string
+          p_location?: string
+          p_title?: string
+        }
+        Returns: undefined
       }
       get_job_listing: {
         Args: { p_job_id: number }

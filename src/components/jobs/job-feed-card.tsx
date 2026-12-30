@@ -16,9 +16,10 @@ import { cn } from "@/lib/utils"
 interface JobFeedCardProps {
 	job: JobFeedItem
 	isSelected: boolean
+	onOpen: (jobId: number) => void
 }
 
-export function JobFeedCard({ job, isSelected }: JobFeedCardProps) {
+export function JobFeedCard({ job, isSelected, onOpen }: JobFeedCardProps) {
 	const companyName = job.companies?.name?.trim() || JOBS_COPY.companyFallback
 	const location = job.location?.trim()
 	const fresh = isFreshJob(job.posted_at)
@@ -29,6 +30,7 @@ export function JobFeedCard({ job, isSelected }: JobFeedCardProps) {
 		<NavLink
 			id={`job-option-${job.id}`}
 			to={jobDetailPath(job.id)}
+			onClick={() => onOpen(job.id)}
 			aria-current={isSelected ? "true" : undefined}
 			className={cn(
 				"relative block w-full border-b border-hairline px-4 py-3.5 text-left transition-colors",

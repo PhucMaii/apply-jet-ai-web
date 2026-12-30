@@ -4,6 +4,7 @@ import { ProfileAutofillWorkspace } from "@/components/profile/profile-autofill-
 import { ProfileBillingPanel } from "@/components/profile/profile-billing-panel"
 import { ProfileCompletenessCard } from "@/components/profile/profile-completeness-card"
 import { ProfilePageAlerts } from "@/components/profile/profile-page-alerts"
+import { ProfilePrivacyPanel } from "@/components/profile/profile-privacy-panel"
 import {
 	ProfileSectionNav,
 	type ProfileNavGroup,
@@ -36,6 +37,7 @@ const PROFILE_PAGE_COPY = {
 const ACCOUNT_NAV_KEY = {
 	usage: `tab:${PROFILE_TAB.usage}`,
 	billing: `tab:${PROFILE_TAB.billing}`,
+	privacy: `tab:${PROFILE_TAB.privacy}`,
 } as const
 function ProfilePageSkeleton() {
 	return (
@@ -130,6 +132,7 @@ export function ProfilePage() {
 				items: [
 					{ key: ACCOUNT_NAV_KEY.usage, ...PROFILE_ACCOUNT_META.usage },
 					{ key: ACCOUNT_NAV_KEY.billing, ...PROFILE_ACCOUNT_META.billing },
+					{ key: ACCOUNT_NAV_KEY.privacy, ...PROFILE_ACCOUNT_META.privacy },
 				],
 			},
 		]
@@ -140,14 +143,18 @@ export function ProfilePage() {
 			? ACCOUNT_NAV_KEY.usage
 			: tab === PROFILE_TAB.billing
 				? ACCOUNT_NAV_KEY.billing
-				: section
+				: tab === PROFILE_TAB.privacy
+					? ACCOUNT_NAV_KEY.privacy
+					: section
 
 	const activeLabel =
 		tab === PROFILE_TAB.usage
 			? PROFILE_ACCOUNT_META.usage.label
 			: tab === PROFILE_TAB.billing
 				? PROFILE_ACCOUNT_META.billing.label
-				: PROFILE_SECTION_META[section].label
+				: tab === PROFILE_TAB.privacy
+					? PROFILE_ACCOUNT_META.privacy.label
+					: PROFILE_SECTION_META[section].label
 
 	const handleSelectNav = useCallback(
 		(key: string) => {
@@ -155,6 +162,8 @@ export function ProfilePage() {
 				setTab(PROFILE_TAB.usage)
 			} else if (key === ACCOUNT_NAV_KEY.billing) {
 				setTab(PROFILE_TAB.billing)
+			} else if (key === ACCOUNT_NAV_KEY.privacy) {
+				setTab(PROFILE_TAB.privacy)
 			} else if (isProfileSection(key)) {
 				setSection(key)
 			}
@@ -184,7 +193,7 @@ export function ProfilePage() {
 			{loading || !userProfile ? (
 				<ProfilePageSkeleton />
 			) : (
-				<div className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
+				<div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:mt-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
 					<aside className="space-y-4 lg:sticky lg:top-8 lg:space-y-6 lg:self-start">
 						<ProfileCompletenessCard
 							percent={completion}
@@ -214,6 +223,8 @@ export function ProfilePage() {
 								onBuyPack={(packKey) => void buyPack(packKey)}
 								onOpenPortal={() => void openBillingPortal()}
 							/>
+						) : tab === PROFILE_TAB.privacy ? (
+							<ProfilePrivacyPanel />
 						) : (
 							<ProfileAutofillWorkspace
 								section={section}

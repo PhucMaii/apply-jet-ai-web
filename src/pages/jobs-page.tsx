@@ -23,10 +23,12 @@ import { useAuth } from "@/context/auth-context"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { useJobById } from "@/hooks/use-job-by-id"
 import { useJobsFeed } from "@/hooks/use-jobs-feed"
+import { useSaveJobSearch } from "@/hooks/use-save-job-search"
 import { useUserGeoLocation } from "@/hooks/use-user-geo-location"
 import { useUserTargetRole } from "@/hooks/use-user-target-role"
 import { APP_PAGE_CONTAINER } from "@/lib/app-nav"
 import { jobDetailPath, ROUTES } from "@/lib/constants"
+import { JOB_INTEREST_KIND, recordJobInterest } from "@/lib/job-interest"
 import {
 	JOBS_COPY,
 	JOBS_SEARCH_DEBOUNCE_MS,
@@ -106,6 +108,12 @@ export function JobsPage() {
 		sort,
 		geoLocation,
 		enabled: filtersReady,
+	})
+
+	useSaveJobSearch({
+		title: titleOverride === null ? "" : searchedTitle,
+		location: locationOverride === null ? "" : searchedLocation,
+		isReady: Boolean(user) && filtersReady && !loading && !isSearchPending,
 	})
 
 	const jobFromFeed = useMemo(() => {
@@ -204,6 +212,14 @@ export function JobsPage() {
 			clearJobSelection()
 		},
 		[clearJobSelection],
+	)
+
+	const handleOpenJob = useCallback(
+		(jobId: number) => {
+			if (!user) return
+			void recordJobInterest({ kind: JOB_INTEREST_KIND.open, jobId })
+		},
+		[user],
 	)
 
 	const handleRetryJob = useCallback(() => {
@@ -343,6 +359,7 @@ export function JobsPage() {
 									<JobFeedCard
 										key={job.id}
 										job={job}
+										onOpen={handleOpenJob}
 										isSelected={
 											paramJobId != null
 												? job.id === paramJobId

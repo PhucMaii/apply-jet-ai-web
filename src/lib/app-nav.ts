@@ -11,6 +11,7 @@ export const PROFILE_TAB = {
 	profile: "profile",
 	usage: "usage",
 	billing: "billing",
+	privacy: "privacy",
 } as const
 
 export type ProfileTab = (typeof PROFILE_TAB)[keyof typeof PROFILE_TAB]

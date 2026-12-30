@@ -17,7 +17,7 @@ export function PrivacyPage() {
 								Privacy Policy
 							</h1>
 							<p className="mt-3 text-sm text-gray-600">
-								Effective Date: 03/04/2026
+								Effective Date: 12/30/2026
 							</p>
 							<p className="mt-4 text-base leading-7 text-gray-700">
 								ApplyJet AI respects your privacy and is committed to protecting
@@ -54,6 +54,12 @@ export function PrivacyPage() {
 										up in the same browser, they move into your account
 									</li>
 									<li>
+										When you are signed in, the job titles and locations you
+										search for on our job board, and the jobs you open or click
+										to apply to. We delete these after 90 days, and you can clear
+										them at any time under Privacy in your profile
+									</li>
+									<li>
 										User preferences, settings, and saved responses
 									</li>
 									<li>
@@ -87,6 +93,10 @@ export function PrivacyPage() {
 									</li>
 									<li>
 										Save your preferences and improve your experience across sessions
+									</li>
+									<li>
+										Suggest jobs that fit you, based on your profile, searches,
+										and job clicks
 									</li>
 									<li>Process subscriptions, billing, and account access</li>
 									<li>
