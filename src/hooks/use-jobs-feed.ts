@@ -25,7 +25,7 @@ interface UseJobsFeedOptions {
 	enabled?: boolean
 }
 
-type SearchJobsRow = {
+export type SearchJobsRow = {
 	id: number
 	title: string
 	location: string | null
@@ -43,7 +43,7 @@ type SearchJobsRow = {
 	clicks?: number | null
 }
 
-function mapSearchRow(row: SearchJobsRow): JobFeedItem {
+export function mapSearchRow(row: SearchJobsRow): JobFeedItem {
 	return {
 		id: row.id,
 		title: row.title,
@@ -81,15 +81,17 @@ function appendUniqueJobs(
 	return [...prev, ...unique]
 }
 
-function jobsFeedErrorMessage(error: { message?: string } | null): string {
+function isSearchTimeout(error: { message?: string } | null): boolean {
 	const message = error?.message?.toLowerCase() ?? ""
-	if (
+	return (
 		message.includes("statement timeout") ||
 		message.includes("canceling statement") ||
 		message.includes("timed out")
-	) {
-		return JOBS_COPY.loadTimeout
-	}
+	)
+}
+
+function jobsFeedErrorMessage(error: { message?: string } | null): string {
+	if (isSearchTimeout(error)) return JOBS_COPY.loadTimeout
 	return error?.message?.trim() || JOBS_COPY.loadError
 }
 
@@ -137,19 +139,32 @@ export function useJobsFeed({
 					: null
 				const titleTokens = title ? tokenizeJobSearch(title) : []
 
-				const { data, error } = await supabase.rpc("search_jobs", {
-					p_title: title || null,
-					p_title_tokens: titleTokens,
-					p_location: locationContext?.locationQuery ?? null,
-					p_city: locationContext?.city ?? null,
-					p_region: locationContext?.region ?? null,
-					p_country: locationContext?.country ?? null,
-					p_continent_terms: locationContext?.continentTerms ?? [],
-					p_posted_since: postedWithinToIso(postedWithin),
-					p_sort: sort,
-					p_limit: JOBS_PAGE_SIZE,
-					p_offset: pageIndex * JOBS_PAGE_SIZE,
-				})
+				const runSearch = async () =>
+					supabase.rpc("search_jobs", {
+						p_title: title || null,
+						p_title_tokens: titleTokens,
+						p_location: locationContext?.locationQuery ?? null,
+						p_city: locationContext?.city ?? null,
+						p_region: locationContext?.region ?? null,
+						p_country: locationContext?.country ?? null,
+						p_continent_terms: locationContext?.continentTerms ?? [],
+						p_posted_since: postedWithinToIso(postedWithin),
+						p_sort: sort,
+						p_limit: JOBS_PAGE_SIZE,
+						p_offset: pageIndex * JOBS_PAGE_SIZE,
+					})
+
+				let result = await runSearch()
+
+				// The first search after a quiet period can time out while the
+				// database loads the jobs into memory. The next one is fast.
+				if (
+					isSearchTimeout(result.error) &&
+					requestId === requestIdRef.current
+				) {
+					result = await runSearch()
+				}
+				const { data, error } = result
 
 				if (requestId !== requestIdRef.current) return
 

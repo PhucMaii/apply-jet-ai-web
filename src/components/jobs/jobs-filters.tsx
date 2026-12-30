@@ -23,6 +23,8 @@ interface JobsFiltersProps {
 	isUpdating: boolean
 	onTitleChange: (value: string) => void
 	onLocationChange: (value: string) => void
+	/** A quick location button, applied without the typing delay. */
+	onLocationSelect: (value: string) => void
 	onPostedWithinChange: (value: JobPostedWithin) => void
 	onSortChange: (value: JobSort) => void
 	onClearFilters: () => void
@@ -60,6 +62,7 @@ export function JobsFilters({
 	isUpdating,
 	onTitleChange,
 	onLocationChange,
+	onLocationSelect,
 	onPostedWithinChange,
 	onSortChange,
 	onClearFilters,
@@ -170,7 +173,7 @@ export function JobsFilters({
 								key={place}
 								type="button"
 								aria-pressed={selected}
-								onClick={() => onLocationChange(selected ? "" : place)}
+								onClick={() => onLocationSelect(selected ? "" : place)}
 								className={cn(
 									"h-8 shrink-0 rounded-full border px-3 text-sm font-medium transition-colors",
 									"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",

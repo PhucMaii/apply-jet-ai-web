@@ -74,6 +74,15 @@ export const JOBS_COPY = {
 		"The full posting lives on the company site. You can still apply from here.",
 	backToResults: "Back",
 	selectJob: "Select a job",
+	tryAgain: "Try again",
+	closedTitle: "This job has closed",
+	closedBody: (title: string, company: string) =>
+		`${title} at ${company} is no longer taking applications.`,
+	closedBodyUnknown: "The company took it down, or the link is out of date.",
+	similarJobs: "See similar jobs",
+	browseJobs: "Browse all jobs",
+	jobLoadErrorTitle: "Could not load this job",
+	jobLoadErrorBody: "Check your connection, then try again.",
 	clicksFewerThan25: "Fewer than 25 people clicked apply",
 	clicksFewerThan50: "Fewer than 50 people clicked apply",
 	clicksFewerThan100: "Fewer than 100 people clicked apply",
@@ -83,6 +92,9 @@ export const JOBS_COPY = {
 } as const
 
 export const JOBS_PAGE_SIZE = 24
+
+/** Wait after the last keystroke before searching. */
+export const JOBS_SEARCH_DEBOUNCE_MS = 400
 
 export const JOB_POSTED_WITHIN_OPTIONS = [
 	{ value: "any", label: "Any time" },

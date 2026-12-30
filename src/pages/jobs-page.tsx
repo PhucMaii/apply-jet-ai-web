@@ -1,6 +1,5 @@
 import {
 	useCallback,
-	useDeferredValue,
 	useEffect,
 	useMemo,
 	useState,
@@ -9,6 +8,7 @@ import type { KeyboardEvent } from "react"
 import { Loader2 } from "lucide-react"
 import { useNavigate, useParams } from "react-router-dom"
 import { JobDetailPanel } from "@/components/jobs/job-detail-panel"
+import { JobUnavailable } from "@/components/jobs/job-unavailable"
 import { JobFeedCard } from "@/components/jobs/job-feed-card"
 import { JobsEmptyState } from "@/components/jobs/jobs-empty-state"
 import { JobsFilters } from "@/components/jobs/jobs-filters"
@@ -20,6 +20,7 @@ import {
 import { AppPageHeader } from "@/components/layout/app-page-header"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/context/auth-context"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { useJobById } from "@/hooks/use-job-by-id"
 import { useJobsFeed } from "@/hooks/use-jobs-feed"
 import { useUserGeoLocation } from "@/hooks/use-user-geo-location"
@@ -28,10 +29,12 @@ import { APP_PAGE_CONTAINER } from "@/lib/app-nav"
 import { jobDetailPath, ROUTES } from "@/lib/constants"
 import {
 	JOBS_COPY,
+	JOBS_SEARCH_DEBOUNCE_MS,
 	type JobPostedWithin,
 	type JobSort,
 } from "@/lib/jobs-copy"
 import { geoLocationFilterValue } from "@/lib/jobs-geo"
+import { similarJobsQuery } from "@/lib/jobs-search"
 import { JOBS_THEME } from "@/lib/jobs-theme"
 import { PAGE_META } from "@/lib/page-meta"
 import { useDocumentMeta } from "@/lib/use-document-meta"
@@ -63,6 +66,8 @@ export function JobsPage() {
 	const [titleOverride, setTitleOverride] = useState<string | null>(null)
 	/** `null` means “use detected geo city once it loads.” */
 	const [locationOverride, setLocationOverride] = useState<string | null>(null)
+	/** Typed searches wait for a pause. Buttons and saved defaults do not. */
+	const [isTyping, setIsTyping] = useState(false)
 	const [postedWithin, setPostedWithin] = useState<JobPostedWithin>("any")
 	const [sort, setSort] = useState<JobSort>("relevant")
 
@@ -77,8 +82,13 @@ export function JobsPage() {
 		locationOverride ??
 		(geoLocation ? geoLocationFilterValue(geoLocation) : "")
 
-	const deferredTitle = useDeferredValue(titleQuery.trim())
-	const deferredLocation = useDeferredValue(locationQuery.trim())
+	const searchDelayMs = isTyping ? JOBS_SEARCH_DEBOUNCE_MS : 0
+	const title = titleQuery.trim()
+	const location = locationQuery.trim()
+	const searchedTitle = useDebouncedValue(title, searchDelayMs)
+	const searchedLocation = useDebouncedValue(location, searchDelayMs)
+	const isSearchPending =
+		title !== searchedTitle || location !== searchedLocation
 
 	const {
 		jobs,
@@ -87,10 +97,11 @@ export function JobsPage() {
 		loadError,
 		hasMore,
 		loadMore,
+		refresh,
 		setJobClicks,
 	} = useJobsFeed({
-		titleQuery: deferredTitle,
-		locationQuery: deferredLocation,
+		titleQuery: searchedTitle,
+		locationQuery: searchedLocation,
 		postedWithin,
 		sort,
 		geoLocation,
@@ -102,11 +113,12 @@ export function JobsPage() {
 		return jobs.find((job) => job.id === paramJobId) ?? null
 	}, [jobs, paramJobId])
 
-	const needsJobFetch =
-		paramJobId != null && !jobFromFeed && filtersReady && !loading
-
-	const { data: fetchedJob = null, isLoading: isLoadingFetchedJob } =
-		useJobById(paramJobId, needsJobFetch)
+	const {
+		data: fetchedJob = null,
+		isLoading: isLoadingFetchedJob,
+		isError: hasJobError,
+		refetch: refetchJob,
+	} = useJobById(paramJobId, paramJobId != null && !jobFromFeed)
 
 	const selectedJob = useMemo(() => {
 		if (paramJobId != null) {
@@ -135,6 +147,7 @@ export function JobsPage() {
 
 	const handleTitleChange = useCallback(
 		(value: string) => {
+			setIsTyping(value !== "")
 			setTitleOverride(value)
 			clearJobSelection()
 		},
@@ -143,6 +156,16 @@ export function JobsPage() {
 
 	const handleLocationChange = useCallback(
 		(value: string) => {
+			setIsTyping(value !== "")
+			setLocationOverride(value)
+			clearJobSelection()
+		},
+		[clearJobSelection],
+	)
+
+	const handleLocationSelect = useCallback(
+		(value: string) => {
+			setIsTyping(false)
 			setLocationOverride(value)
 			clearJobSelection()
 		},
@@ -166,12 +189,26 @@ export function JobsPage() {
 	)
 
 	const handleClearFilters = useCallback(() => {
+		setIsTyping(false)
 		setTitleOverride("")
 		setLocationOverride("")
 		setPostedWithin("any")
 		setSort("relevant")
 		clearJobSelection()
 	}, [clearJobSelection])
+
+	const handleShowSimilar = useCallback(
+		(jobTitle: string) => {
+			setIsTyping(false)
+			setTitleOverride(similarJobsQuery(jobTitle))
+			clearJobSelection()
+		},
+		[clearJobSelection],
+	)
+
+	const handleRetryJob = useCallback(() => {
+		void refetchJob()
+	}, [refetchJob])
 
 	const handleBack = useCallback(() => {
 		navigate(ROUTES.jobs)
@@ -220,11 +257,15 @@ export function JobsPage() {
 
 	const isSignedIn = Boolean(user)
 	const isInitialLoading = jobs.length === 0 && (!filtersReady || loading)
-	const isUpdating = loading && jobs.length > 0
+	const isUpdating = (loading || isSearchPending) && jobs.length > 0
 	const showEmpty = !isInitialLoading && jobs.length === 0
+	/** A linked job loads on its own, so it never waits for the full list. */
 	const isDetailLoading =
-		isInitialLoading ||
-		(paramJobId != null && !selectedJob && (loading || isLoadingFetchedJob))
+		paramJobId == null
+			? isInitialLoading
+			: !selectedJob && (isLoadingFetchedJob || isInitialLoading)
+	const isLinkedJobUnavailable =
+		paramJobId != null && !selectedJob?.is_active
 
 	const feed = (
 		<div className="mt-5 flex flex-col gap-4">
@@ -240,6 +281,7 @@ export function JobsPage() {
 					isUpdating={isUpdating}
 					onTitleChange={handleTitleChange}
 					onLocationChange={handleLocationChange}
+					onLocationSelect={handleLocationSelect}
 					onPostedWithinChange={handlePostedWithinChange}
 					onSortChange={handleSortChange}
 					onClearFilters={handleClearFilters}
@@ -251,6 +293,7 @@ export function JobsPage() {
 					hasActiveFilters={hasActiveFilters}
 					onClearFilters={handleClearFilters}
 					message={loadError}
+					onRetry={refresh}
 				/>
 			) : (
 				<section
@@ -292,6 +335,7 @@ export function JobsPage() {
 										hasActiveFilters={hasActiveFilters}
 										onClearFilters={handleClearFilters}
 										message={loadError}
+										onRetry={refresh}
 									/>
 								</div>
 							) : (
@@ -338,6 +382,13 @@ export function JobsPage() {
 					>
 						{isDetailLoading ? (
 							<JobDetailSkeleton />
+						) : isLinkedJobUnavailable ? (
+							<JobUnavailable
+								job={selectedJob}
+								hasError={!selectedJob && hasJobError}
+								onRetry={handleRetryJob}
+								onShowSimilar={handleShowSimilar}
+							/>
 						) : (
 							<JobDetailPanel
 								job={selectedJob}

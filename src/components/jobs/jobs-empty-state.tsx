@@ -7,12 +7,14 @@ interface JobsEmptyStateProps {
 	hasActiveFilters: boolean
 	onClearFilters: () => void
 	message?: string | null
+	onRetry: () => void
 }
 
 export function JobsEmptyState({
 	hasActiveFilters,
 	onClearFilters,
 	message,
+	onRetry,
 }: JobsEmptyStateProps) {
 	const title = message
 		? JOBS_COPY.loadError
@@ -33,7 +35,11 @@ export function JobsEmptyState({
 			title={title}
 			description={description}
 			actions={
-				hasActiveFilters && !message ? (
+				message ? (
+					<Button type="button" variant="outline" onClick={onRetry}>
+						{JOBS_COPY.tryAgain}
+					</Button>
+				) : hasActiveFilters ? (
 					<Button type="button" variant="outline" onClick={onClearFilters}>
 						{JOBS_COPY.clearFilters}
 					</Button>

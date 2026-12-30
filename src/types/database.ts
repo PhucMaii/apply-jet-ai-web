@@ -1573,6 +1573,26 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_job_listing: {
+        Args: { p_job_id: number }
+        Returns: {
+          apply_url: string
+          ats: string
+          clicks: number
+          company_id: number
+          company_name: string | null
+          company_slug: string | null
+          department: string | null
+          description_html: string | null
+          first_seen_at: string
+          id: number
+          is_active: boolean
+          is_seed: boolean
+          location: string | null
+          posted_at: string | null
+          title: string
+        }[]
+      }
       search_jobs: {
         Args: {
           p_city?: string

@@ -54,6 +54,11 @@ function isFresh(dateStr: string | undefined): boolean {
   return Date.now() - ms <= MAX_JOB_AGE_MS;
 }
 
+/** The page a person can read. The API's `ref` address shows raw data. */
+function jobPageUrl(slug: string, jobId: string | number): string {
+  return `https://jobs.smartrecruiters.com/${encodeURIComponent(slug)}/${jobId}`;
+}
+
 async function pollCompany(c: Company): Promise<{ newJobs: number; status: string }> {
   await sleep(Math.random() * 1500);
 
@@ -99,7 +104,7 @@ async function pollCompany(c: Company): Promise<{ newJobs: number; status: strin
         title: j.name ?? null,
         location: j.location?.city ?? null,
         department: j.department?.label ?? null,
-        apply_url: j.ref ?? `https://jobs.smartrecruiters.com/${c.slug}/${j.id}`,
+        apply_url: jobPageUrl(c.slug, j.id),
         posted_at: j.releasedDate ?? null,
         is_seed: true,
         raw: j,
@@ -129,7 +134,7 @@ async function pollCompany(c: Company): Promise<{ newJobs: number; status: strin
         title: detail.name ?? j.name ?? null,
         location: detail.location?.city ?? j.location?.city ?? null,
         department: detail.department?.label ?? j.department?.label ?? null,
-        apply_url: detail.ref ?? j.ref ?? `https://jobs.smartrecruiters.com/${c.slug}/${j.id}`,
+        apply_url: detail.postingUrl ?? jobPageUrl(c.slug, j.id),
         description_html: description,
         posted_at: detail.releasedDate ?? j.releasedDate ?? null,
         is_seed: false,

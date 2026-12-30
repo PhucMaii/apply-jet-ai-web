@@ -46,3 +46,12 @@ export function tokenizeJobSearch(query: string): string[] {
 
 	return tokens
 }
+
+/**
+ * Core role from a posting title, for finding similar jobs.
+ * "Software Engineer, Risk (Remote)" → "Software Engineer"
+ */
+export function similarJobsQuery(title: string): string {
+	const role = title.split(/[,(|:]|\s[-–—]\s/)[0].trim()
+	return role || title.trim()
+}
