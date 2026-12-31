@@ -10,7 +10,7 @@ const { canada, us } = HIRING_REGION
 export const HIRING_CITIES: readonly HiringCity[] = [
 	{ slug: "toronto", name: "Toronto", country: canada, locationKeyword: "Toronto" },
 	{ slug: "vancouver", name: "Vancouver", country: canada, locationKeyword: "Vancouver|Burnaby" },
-	{ slug: "montreal", name: "Montréal", country: canada, locationKeyword: "Montreal|Montréal|Laval" },
+	{ slug: "montreal", name: "Montreal", country: canada, locationKeyword: "Montreal|Montréal|Laval" },
 	{ slug: "ottawa", name: "Ottawa", country: canada, locationKeyword: "Ottawa|Gatineau" },
 	{ slug: "calgary", name: "Calgary", country: canada, locationKeyword: "Calgary" },
 	{ slug: "edmonton", name: "Edmonton", country: canada, locationKeyword: "Edmonton" },
@@ -24,7 +24,7 @@ export const HIRING_CITIES: readonly HiringCity[] = [
 	{ slug: "winnipeg", name: "Winnipeg", country: canada, locationKeyword: "Winnipeg" },
 	{
 		slug: "quebec-city",
-		name: "Québec City",
+		name: "Quebec City",
 		country: canada,
 		locationKeyword: "Quebec City|Québec City|Ville de Québec|Quebec, QC|Québec, QC",
 	},

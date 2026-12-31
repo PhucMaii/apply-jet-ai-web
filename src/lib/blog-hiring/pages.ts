@@ -84,7 +84,7 @@ export const SERIES_HIRING_PAGES: readonly HiringPage[] = [
 			"The newest junior, new-grad and internship roles in Canada and the US.",
 		intro: [
 			"These are the most recently posted entry-level roles in the ApplyJet job feed from the last seven days, Canada first, then the United States. We pull postings straight from company applicant tracking systems, so every listing links to a real, open role.",
-			"We count a job as entry-level when its title says so: intern, junior, new grad, graduate, associate, apprentice, trainee or entry-level, and nothing senior. Early applicants get read first, so apply while these are fresh.",
+			"We count a job as entry-level when its title says so: intern, junior, new grad, graduate, apprentice, trainee or entry-level, and nothing senior. Early applicants get read first, so apply while these are fresh.",
 		],
 		relatedPostSlugs: [
 			"entry-level-jobs-that-require-experience",
@@ -157,7 +157,7 @@ export const SERIES_HIRING_PAGES: readonly HiringPage[] = [
 			"Five fresh entry-level roles from the last 24 hours, rotating city daily.",
 		intro: [
 			"Every day we feature one city and list up to five entry-level roles posted there in the last 24 hours, plus the rest of the week's new openings there. Applying in the first day or two puts you near the top of the recruiter's queue.",
-			"We cover the biggest job markets in Canada—Toronto, Vancouver, Montréal, Ottawa, Calgary, Edmonton and more—and the United States. Pick a city below; each has its own page that refreshes daily.",
+			"We cover the biggest job markets in Canada—Toronto, Vancouver, Montreal, Ottawa, Calgary, Edmonton and more—and the United States. Pick a city below; each has its own page that refreshes daily.",
 		],
 		relatedPostSlugs: [
 			"entry-level-jobs-that-require-experience",

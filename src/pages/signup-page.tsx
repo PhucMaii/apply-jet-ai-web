@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom"
 import { Chrome, Loader2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { AuthFormCard, AuthFormDivider } from "@/components/auth/auth-form-card"
+import { NewsletterOptInField } from "@/components/newsletter/newsletter-opt-in-field"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -14,6 +15,8 @@ import {
 	markOAuthSignInPending,
 } from "@/lib/auth-oauth"
 import { APP_NAME, ROUTES } from "@/lib/constants"
+import { rememberNewsletterOptIn, saveSignupOptIn } from "@/lib/newsletter"
+import { describeSubscribeResult } from "@/lib/newsletter-copy"
 import { getPostSignupPath } from "@/lib/resume-score/post-signup-path"
 import { trackSignupCompleted, trackSignupStarted } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
@@ -33,6 +36,7 @@ export function SignupPage() {
 	const [lastName, setLastName] = useState("")
 	const [email, setEmail] = useState("")
 	const [password, setPassword] = useState("")
+	const [isNewsletterOptIn, setIsNewsletterOptIn] = useState(false)
 	useDocumentMeta(PAGE_META.signup)
 
 	useEffect(() => {
@@ -61,6 +65,7 @@ export function SignupPage() {
 		trackSignupStarted({ source: "signup_page", method: "google" })
 		try {
 			markOAuthSignInPending(getPostSignupPath())
+			rememberNewsletterOptIn(isNewsletterOptIn)
 			const { error: oauthError } = await supabase.auth.signInWithOAuth({
 				provider,
 				options: { redirectTo: getOAuthRedirectUrl() },
@@ -133,6 +138,12 @@ export function SignupPage() {
 					}, 1500)
 					return
 				}
+			}
+
+			if (isNewsletterOptIn) {
+				void saveSignupOptIn().then((result) => {
+					if (result) toast(describeSubscribeResult(result))
+				})
 			}
 
 			await initialUserSetup({
@@ -228,6 +239,10 @@ export function SignupPage() {
 								required
 							/>
 						</div>
+						<NewsletterOptInField
+							isChecked={isNewsletterOptIn}
+							onChange={setIsNewsletterOptIn}
+						/>
 						<Button
 							className="w-full gap-2 bg-landing-primary text-white hover:bg-landing-primary-hover"
 							surface="light"

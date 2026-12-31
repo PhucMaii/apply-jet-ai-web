@@ -14,6 +14,9 @@ export type InitialUserPayload = {
   target_role?: string | null;
 };
 
+/** Postgres code for "this row already exists". */
+const UNIQUE_VIOLATION = "23505";
+
 export const useUser = () => {
   const { setAnonId } = useVisitorAnonId();
   const { sendWelcomeEmail } = useEmail();
@@ -46,7 +49,11 @@ export const useUser = () => {
           .select("id")
           .single();
 
-        if (error) {
+        // Sign-up and the session listener both run this at the same moment.
+        // The one that comes second finds the row already there, which is fine.
+        const isAlreadyCreated = error?.code === UNIQUE_VIOLATION;
+
+        if (error && !isAlreadyCreated) {
           console.error(
             "Something went wrong, initial user setup failed:",
             error,
@@ -54,10 +61,11 @@ export const useUser = () => {
           throw error;
         }
 
-        // Send welcome email
-        await sendWelcomeEmail(userData.email, userData.full_name ?? "");
+        if (newUser) {
+          await sendWelcomeEmail(userData.email, userData.full_name ?? "");
+        }
 
-        dbUserId = newUser.id;
+        dbUserId = userData.id;
       }
 
       const { data: subRow } = await supabase

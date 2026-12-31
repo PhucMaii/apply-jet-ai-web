@@ -28,6 +28,10 @@ export const ROUTES = {
 	support: "/support",
 	adsLanding: "/lp/ads",
 	resumeScore: "/resume-score",
+	newsletterUnsubscribe: "/newsletter/unsubscribe",
+	newsletterConfirm: "/newsletter/confirm",
+	newsletterStop: "/newsletter/stop",
+	newsletterFeedback: "/newsletter/feedback",
 	blog: "/blog",
 	blogCategory: "/blog/category/:categorySlug",
 	blogHiring: "/blog/hiring",
@@ -73,6 +77,8 @@ export const EDGE_FUNCTIONS = {
 	answerApplicationQuestion: "answer-application-question",
 	saveVisitorMatch: "save-visitor-match",
 	claimVisitorMatch: "claim-visitor-match",
+	newsletterConsent: "newsletter-consent",
+	newsletterLink: "newsletter-link",
 } as const
 
 export const SUPPORT_EMAIL = "support@applyjetai.com"

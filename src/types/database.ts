@@ -1035,6 +1035,23 @@ export type Database = {
         }
         Relationships: []
       }
+      newsletter_subscribers: {
+        Row: {
+          banner_closed_at: string | null
+          confirm_sent_at: string | null
+          confirmed_at: string | null
+          consent_source: string | null
+          consented_at: string | null
+          created_at: string
+          status: string
+          unsubscribed_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       user_job_interests: {
         Row: {
           created_at: string

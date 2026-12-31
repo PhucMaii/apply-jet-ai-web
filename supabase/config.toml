@@ -249,3 +249,30 @@ enabled = true
 verify_jwt = true
 import_map = "./functions/answer-application-question/deno.json"
 entrypoint = "./functions/answer-application-question/index.ts"
+
+# Called by the database schedule, which proves itself with its own secret.
+[functions.newsletter-run]
+enabled = true
+verify_jwt = false
+import_map = "./functions/newsletter-run/deno.json"
+entrypoint = "./functions/newsletter-run/index.ts"
+
+# Signed links work without signing in.
+[functions.newsletter-link]
+enabled = true
+verify_jwt = false
+import_map = "./functions/newsletter-link/deno.json"
+entrypoint = "./functions/newsletter-link/index.ts"
+
+[functions.newsletter-consent]
+enabled = true
+verify_jwt = true
+import_map = "./functions/newsletter-consent/deno.json"
+entrypoint = "./functions/newsletter-consent/index.ts"
+
+# Called by Mailgun, which signs every request.
+[functions.newsletter-webhook]
+enabled = true
+verify_jwt = false
+import_map = "./functions/newsletter-webhook/deno.json"
+entrypoint = "./functions/newsletter-webhook/index.ts"

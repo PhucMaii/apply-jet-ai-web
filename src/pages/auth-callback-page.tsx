@@ -8,6 +8,7 @@ import {
 	peekOAuthReturnPath,
 } from "@/lib/auth-oauth"
 import { ROUTES } from "@/lib/constants"
+import { saveSignupOptIn, takeNewsletterOptIn } from "@/lib/newsletter"
 import { isPostSignupPath } from "@/lib/resume-score/post-signup-path"
 import { trackSignupCompleted } from "@/lib/analytics"
 
@@ -23,7 +24,9 @@ export function AuthCallbackPage() {
 
 			if (cancelled) return
 
+			const isNewsletterOptIn = takeNewsletterOptIn()
 			if (result.success) {
+				if (isNewsletterOptIn) void saveSignupOptIn()
 				if (isPostSignupPath(peekOAuthReturnPath())) {
 					trackSignupCompleted({ method: "google" })
 				}

@@ -4,6 +4,7 @@ import { LogOut, MessageSquareQuote, Plus } from "lucide-react"
 import { BrandLogo } from "@/components/brand/brand-logo"
 import { PlanBadge } from "@/components/layout/plan-badge"
 import { ResumeUploadBanner } from "@/components/layout/resume-upload-banner"
+import { NewsletterBanner } from "@/components/newsletter/newsletter-banner"
 import { Button } from "@/components/ui/button"
 import {
 	DropdownMenu,
@@ -301,6 +302,7 @@ export function AppLayout({ children, variant = "page" }: AppLayoutProps) {
 				</header>
 
 				<ResumeUploadBanner />
+				{!isWorkspace ? <NewsletterBanner /> : null}
 
 				<main
 					id="main-content"

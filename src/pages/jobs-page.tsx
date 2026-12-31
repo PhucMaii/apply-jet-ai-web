@@ -6,7 +6,7 @@ import {
 } from "react"
 import type { KeyboardEvent } from "react"
 import { Loader2 } from "lucide-react"
-import { useNavigate, useParams } from "react-router-dom"
+import { useLocation, useNavigate, useParams } from "react-router-dom"
 import { JobDetailPanel } from "@/components/jobs/job-detail-panel"
 import { JobUnavailable } from "@/components/jobs/job-unavailable"
 import { JobFeedCard } from "@/components/jobs/job-feed-card"
@@ -38,6 +38,7 @@ import {
 import { geoLocationFilterValue } from "@/lib/jobs-geo"
 import { similarJobsQuery } from "@/lib/jobs-search"
 import { JOBS_THEME } from "@/lib/jobs-theme"
+import { isNewsletterVisit } from "@/lib/newsletter"
 import { PAGE_META } from "@/lib/page-meta"
 import { useDocumentMeta } from "@/lib/use-document-meta"
 import { cn } from "@/lib/utils"
@@ -51,6 +52,7 @@ function parseJobIdParam(raw: string | undefined): number | null {
 
 export function JobsPage() {
 	const navigate = useNavigate()
+	const { search } = useLocation()
 	useDocumentMeta(PAGE_META.jobs)
 	const { jobId: jobIdParam } = useParams<{ jobId?: string }>()
 	const paramJobId = parseJobIdParam(jobIdParam)
@@ -134,6 +136,12 @@ export function JobsPage() {
 		}
 		return jobs[0] ?? null
 	}, [fetchedJob, jobFromFeed, jobs, paramJobId])
+
+	const hasOpenedFromNewsletter = isNewsletterVisit(search)
+	useEffect(() => {
+		if (!user || paramJobId == null || !hasOpenedFromNewsletter) return
+		void recordJobInterest({ kind: JOB_INTEREST_KIND.open, jobId: paramJobId })
+	}, [user, paramJobId, hasOpenedFromNewsletter])
 
 	/** Mobile list vs detail: URL with job id opens the detail pane. */
 	const mobileShowDetail = paramJobId != null

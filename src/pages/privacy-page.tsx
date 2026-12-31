@@ -17,7 +17,7 @@ export function PrivacyPage() {
 								Privacy Policy
 							</h1>
 							<p className="mt-3 text-sm text-gray-600">
-								Effective Date: 12/30/2026
+								Effective Date: 12/31/2026
 							</p>
 							<p className="mt-4 text-base leading-7 text-gray-700">
 								ApplyJet AI respects your privacy and is committed to protecting
@@ -97,6 +97,13 @@ export function PrivacyPage() {
 									<li>
 										Suggest jobs that fit you, based on your profile, searches,
 										and job clicks
+									</li>
+									<li>
+										Email you jobs and skill tips on Mondays and Fridays, only if
+										you ask for them. We pick them from your profile, saved
+										skills, searches, job clicks and applications. You can stop
+										them with the link in every email or under Privacy in your
+										profile
 									</li>
 									<li>Process subscriptions, billing, and account access</li>
 									<li>

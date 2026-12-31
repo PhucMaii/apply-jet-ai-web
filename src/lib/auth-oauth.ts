@@ -1,4 +1,5 @@
 import { ROUTES } from "@/lib/constants"
+import { rememberNewsletterOptIn } from "@/lib/newsletter"
 import { supabase } from "@/lib/supabase"
 
 const OAUTH_RETURN_STORAGE_KEY = "applyjet_oauth_return"
@@ -15,6 +16,8 @@ export function markOAuthSignInPending(
 	returnPath: string = ROUTES.applications,
 ): void {
 	sessionStorage.setItem(OAUTH_RETURN_STORAGE_KEY, returnPath)
+	// A choice left over from an unfinished sign-up is not this person's.
+	rememberNewsletterOptIn(false)
 }
 
 export function consumeOAuthReturnPath(): string | null {

@@ -1,3 +1,4 @@
+import { cleanCompanyName } from "../../../supabase/functions/_shared/job-data/job-text.ts"
 import type {
 	HiringCompany,
 	HiringJob,
@@ -20,21 +21,11 @@ type SegmentCountsRow = Rpc["blog_segment_counts"]["Returns"][number]
 
 const UNKNOWN_COMPANY = "Company not listed"
 
-function formatCompanySlug(slug: string): string {
-	return slug
-		.split(/[-_]+/)
-		.filter(Boolean)
-		.map((word) => word[0].toUpperCase() + word.slice(1))
-		.join(" ")
-}
-
 function getCompanyDisplayName(
 	name: string | null,
 	slug: string | null,
 ): string {
-	if (name?.trim()) return name.trim()
-	if (slug?.trim()) return formatCompanySlug(slug.trim())
-	return UNKNOWN_COMPANY
+	return cleanCompanyName(name, slug) ?? UNKNOWN_COMPANY
 }
 
 function mapJobRowToHiringJob(row: JobRow): HiringJob {

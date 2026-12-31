@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Trash2 } from "lucide-react"
 import { Link } from "react-router-dom"
+import { NewsletterSettingCard } from "@/components/newsletter/newsletter-setting-card"
 import { Button } from "@/components/ui/button"
 import {
 	Card,
@@ -38,7 +39,7 @@ function historySummary({ searches, jobs }: JobHistoryCounts): string {
 }
 
 /** Lets a user see how much job activity is saved, and clear it. */
-export function ProfilePrivacyPanel() {
+function JobHistoryCard() {
 	const { data: counts, isLoading, clearHistory } = useJobHistory()
 	const [isConfirmOpen, setIsConfirmOpen] = useState(false)
 	const isEmpty = !counts || counts.searches + counts.jobs === 0
@@ -87,5 +88,15 @@ export function ProfilePrivacyPanel() {
 				successMessage={COPY.cleared}
 			/>
 		</Card>
+	)
+}
+
+/** Email choices and saved job activity, in one place. */
+export function ProfilePrivacyPanel() {
+	return (
+		<div className="space-y-6">
+			<NewsletterSettingCard />
+			<JobHistoryCard />
+		</div>
 	)
 }
