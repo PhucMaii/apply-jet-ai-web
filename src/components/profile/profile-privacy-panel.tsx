@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Trash2 } from "lucide-react"
 import { Link } from "react-router-dom"
+import { NewsletterKickstartCard } from "@/components/newsletter/newsletter-kickstart-card"
 import { NewsletterSettingCard } from "@/components/newsletter/newsletter-setting-card"
 import { Button } from "@/components/ui/button"
 import {
@@ -96,6 +97,7 @@ export function ProfilePrivacyPanel() {
 	return (
 		<div className="space-y-6">
 			<NewsletterSettingCard />
+			<NewsletterKickstartCard />
 			<JobHistoryCard />
 		</div>
 	)

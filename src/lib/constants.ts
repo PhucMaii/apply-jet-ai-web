@@ -79,6 +79,7 @@ export const EDGE_FUNCTIONS = {
 	claimVisitorMatch: "claim-visitor-match",
 	newsletterConsent: "newsletter-consent",
 	newsletterLink: "newsletter-link",
+	newsletterKickstart: "newsletter-kickstart",
 } as const
 
 export const SUPPORT_EMAIL = "support@applyjetai.com"

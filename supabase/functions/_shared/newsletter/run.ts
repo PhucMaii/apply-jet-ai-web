@@ -7,6 +7,7 @@ import { SEND_OUTCOME, sendEmail } from "./mailgun.ts"
 import { prepareJob, type RawJob } from "./prepare.ts"
 import { type Issue, sendPreview } from "./preview.ts"
 import {
+	getNextPreviewIssue,
 	getPersonalWindow,
 	getScheduleStep,
 	isReviewTimeOver,
@@ -480,5 +481,98 @@ async function sendWaitingConfirmations(context: Context): Promise<void> {
 		if (email && canEmail(config, email)) {
 			await sendConfirmation(supabase, config, { userId, email }, fetchImpl)
 		}
+	}
+}
+
+export const KICKSTART_STATUS = {
+	preparing: "preparing",
+	previewSent: "preview-sent",
+	stopped: "stopped",
+} as const
+
+export interface KickstartResult {
+	campaign: Campaign
+	sendDate: string
+	status: (typeof KICKSTART_STATUS)[keyof typeof KICKSTART_STATUS]
+	issueStatus: string | null
+}
+
+/**
+ * Builds the next test issue and emails the preview. Never sends the issue,
+ * and never turns live sending on.
+ */
+export async function kickstartPreview(
+	input: RunContext,
+): Promise<KickstartResult> {
+	const config = { ...input.config, isLive: false }
+	if (!config.testEmail) throw new Error("NEWSLETTER_TEST_EMAIL is missing")
+
+	const context: Context = { fetchImpl: fetch, ...input, config }
+	const { campaign, sendDate } = getNextPreviewIssue(context.now)
+	const deadline = Date.now() + SEND_BUDGET_MS
+	let prepared = JOBS_PER_RUN
+	while (prepared === JOBS_PER_RUN && Date.now() < deadline) {
+		prepared = await prepareJobs(context, sendDate)
+	}
+	if (prepared === JOBS_PER_RUN) {
+		return {
+			campaign,
+			sendDate,
+			status: KICKSTART_STATUS.preparing,
+			issueStatus: null,
+		}
+	}
+
+	const issue = await getIssue(context, campaign, sendDate, true)
+	if (!issue) throw new Error("Could not create the preview issue")
+	if (issue.status === "stopped") {
+		return {
+			campaign,
+			sendDate,
+			status: KICKSTART_STATUS.stopped,
+			issueStatus: issue.status,
+		}
+	}
+
+	if (issue.status === "building") {
+		const built = await buildIssue(context, issue)
+		if (built === "still preparing" || built === "still building") {
+			return {
+				campaign,
+				sendDate,
+				status: KICKSTART_STATUS.preparing,
+				issueStatus: issue.status,
+			}
+		}
+		return {
+			campaign,
+			sendDate,
+			status: KICKSTART_STATUS.previewSent,
+			issueStatus: built,
+		}
+	}
+
+	const window = getPersonalWindow(sendDate)
+	const jobs = await callRpc<PreparedJob[]>(
+		context.supabase,
+		"newsletter_job_pool",
+		{
+			p_since: window.since.toISOString(),
+			p_until: window.until.toISOString(),
+		},
+	)
+	await sendPreview(
+		context.supabase,
+		config,
+		issue,
+		jobs,
+		context.now,
+		context.fetchImpl,
+	)
+	return {
+		campaign,
+		sendDate,
+		status: KICKSTART_STATUS.previewSent,
+		issueStatus: issue.status,
 	}
 }

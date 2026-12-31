@@ -49,6 +49,31 @@ async function changeConsent<Result>(
 	return result.data
 }
 
+export const NEWSLETTER_KICKSTART_STATUS = {
+	preparing: "preparing",
+	previewSent: "preview-sent",
+	stopped: "stopped",
+} as const
+export type NewsletterKickstartStatus =
+	(typeof NEWSLETTER_KICKSTART_STATUS)[keyof typeof NEWSLETTER_KICKSTART_STATUS]
+
+export interface NewsletterKickstartResult {
+	campaign: "monday" | "friday"
+	sendDate: string
+	status: NewsletterKickstartStatus
+	issueStatus: string | null
+}
+
+/** Asks the server to email the next test preview. Admins only. */
+export async function kickstartNewsletterPreview(): Promise<NewsletterKickstartResult> {
+	const result = await invokeEdgeFunction<NewsletterKickstartResult>(
+		EDGE_FUNCTIONS.newsletterKickstart,
+		{},
+	)
+	if (!result.ok) throw new Error(result.message)
+	return result.data
+}
+
 export function subscribeToNewsletter(
 	source: NewsletterSource,
 ): Promise<SubscribeResult> {

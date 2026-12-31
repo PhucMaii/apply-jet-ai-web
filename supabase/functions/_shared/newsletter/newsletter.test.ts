@@ -5,6 +5,7 @@ import { buildContent, removeClosedJobs } from "./issue.ts"
 import { getSuppression, isMailgunSignature, sendEmail } from "./mailgun.ts"
 import {
 	getGeneralWindow,
+	getNextPreviewIssue,
 	getPersonalWindow,
 	getScheduleStep,
 	isReviewTimeOver,
@@ -323,6 +324,25 @@ Deno.test("8:00 a.m. in Vancouver is the sending time in January and July", () =
 	assert.equal(friday.campaign, CAMPAIGN.friday)
 	const tuesday = getScheduleStep(new Date("2027-01-05T15:00:00Z"))
 	assert.equal(tuesday.phase, PHASE.idle)
+})
+
+Deno.test("a preview uses today on a send day, otherwise the next Monday or Friday", () => {
+	assert.deepEqual(
+		getNextPreviewIssue(new Date("2026-12-31T15:00:00Z")),
+		{ campaign: CAMPAIGN.friday, sendDate: "2027-01-01" },
+	)
+	assert.deepEqual(
+		getNextPreviewIssue(new Date("2027-01-01T15:00:00Z")),
+		{ campaign: CAMPAIGN.friday, sendDate: "2027-01-01" },
+	)
+	assert.deepEqual(
+		getNextPreviewIssue(new Date("2027-01-02T15:00:00Z")),
+		{ campaign: CAMPAIGN.monday, sendDate: "2027-01-04" },
+	)
+	assert.deepEqual(
+		getNextPreviewIssue(new Date("2027-01-04T15:00:00Z")),
+		{ campaign: CAMPAIGN.monday, sendDate: "2027-01-04" },
+	)
 })
 
 Deno.test("last week is the last full Monday to Sunday in Vancouver", () => {

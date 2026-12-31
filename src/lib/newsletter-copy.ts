@@ -22,6 +22,15 @@ export const NEWSLETTER_COPY = {
 	bannerDescription: "Every Monday and Friday. Unsubscribe any time.",
 	bannerAccept: "Yes, email me",
 	bannerClose: "No thanks",
+	kickstartTitle: "Newsletter preview",
+	kickstartDescription:
+		"Builds the next Monday or Friday issue and emails the preview to the test inbox. Subscribers get nothing.",
+	kickstartButton: "Email me the preview",
+	kickstartWorking: "Building the preview…",
+	kickstartAgain: "Still reading jobs. Press the button again.",
+	kickstartSent: "Preview sent. Check the test inbox.",
+	kickstartStopped: "This issue was stopped, so no preview was sent.",
+	kickstartError: "Could not start the preview. Please try again.",
 } as const
 
 export const NEWSLETTER_STATUS_COPY: Record<NewsletterStatus, string> = {

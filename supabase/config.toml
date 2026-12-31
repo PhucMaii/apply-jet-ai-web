@@ -270,6 +270,13 @@ verify_jwt = true
 import_map = "./functions/newsletter-consent/deno.json"
 entrypoint = "./functions/newsletter-consent/index.ts"
 
+# Signed-in admins only. Builds a test preview and emails it.
+[functions.newsletter-kickstart]
+enabled = true
+verify_jwt = true
+import_map = "./functions/newsletter-kickstart/deno.json"
+entrypoint = "./functions/newsletter-kickstart/index.ts"
+
 # Called by Mailgun, which signs every request.
 [functions.newsletter-webhook]
 enabled = true

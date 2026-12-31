@@ -50,6 +50,32 @@ export interface ScheduleStep {
 	sendDate: string
 }
 
+export interface PreviewIssue {
+	campaign: Campaign
+	sendDate: string
+}
+
+/**
+ * The next Monday or Friday issue, including today when today is a send day.
+ * Used when an admin asks for a preview outside the normal schedule.
+ */
+export function getNextPreviewIssue(now: Date): PreviewIssue {
+	const { date, weekday } = getVancouverTime(now)
+	const today = CAMPAIGN_BY_WEEKDAY[weekday]
+	if (today) return { campaign: today, sendDate: date }
+
+	const daysUntilMonday = (1 - weekday + 7) % 7
+	const daysUntilFriday = (5 - weekday + 7) % 7
+	const daysAhead = Math.min(daysUntilMonday, daysUntilFriday)
+	const send = new Date(`${date}T00:00:00Z`)
+	send.setUTCDate(send.getUTCDate() + daysAhead)
+	const sendDate = send.toISOString().slice(0, 10)
+	return {
+		campaign: daysAhead === daysUntilMonday ? CAMPAIGN.monday : CAMPAIGN.friday,
+		sendDate,
+	}
+}
+
 /** What the schedule should be doing right now. */
 export function getScheduleStep(now: Date): ScheduleStep {
 	const { date, weekday, hour } = getVancouverTime(now)
