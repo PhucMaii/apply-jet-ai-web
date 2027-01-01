@@ -3,7 +3,7 @@ import { SUPPORT_EMAIL } from "@/lib/constants"
 export const REFUND_DAYS = 14
 
 export const JOB_SEARCH_KIT_NAME =
-	"International Grad Job Search Kit" as const
+	"New Grad Job Search Kit" as const
 
 export const JOB_SEARCH_KIT_SHORT_NAME = "Job Search Kit" as const
 
