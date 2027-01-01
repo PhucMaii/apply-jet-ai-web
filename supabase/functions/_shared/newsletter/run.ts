@@ -22,8 +22,10 @@ import {
 	SKIP_REASON,
 } from "./types.ts"
 
-/** Reading descriptions is slow, so each run handles a few. */
-const JOBS_PER_RUN = 100
+/** Reading descriptions is slow, so each scheduled run handles a few. */
+const JOBS_PER_RUN = 25
+/** One preview click stays small, because the function has a short CPU limit. */
+const KICKSTART_JOBS = 10
 const READERS_PER_RUN = 100
 const CONFIRMATIONS_PER_RUN = 25
 const EMAILS_PER_CLAIM = 20
@@ -67,6 +69,7 @@ export async function runNewsletter(input: RunContext): Promise<string> {
 async function prepareJobs(
 	{ supabase }: Context,
 	sendDate: string,
+	limit = JOBS_PER_RUN,
 ): Promise<number> {
 	const { since, until } = getPersonalWindow(sendDate)
 	const { error: deleteError } = await supabase
@@ -78,7 +81,7 @@ async function prepareJobs(
 	const jobs = await callRpc<RawJob[]>(supabase, "newsletter_unprepared_jobs", {
 		p_since: since.toISOString(),
 		p_until: until.toISOString(),
-		p_limit: JOBS_PER_RUN,
+		p_limit: limit,
 	})
 	if (jobs.length === 0) return 0
 	const { error } = await supabase.from("newsletter_jobs").upsert(
@@ -230,10 +233,14 @@ function toDelivery(
 	}
 }
 
-async function buildIssue(context: Context, issue: Issue): Promise<string> {
+async function buildIssue(
+	context: Context,
+	issue: Issue,
+	jobLimit = JOBS_PER_RUN,
+): Promise<string> {
 	const { supabase, config, now, fetchImpl } = context
-	const preparedCount = await prepareJobs(context, issue.send_date)
-	if (preparedCount === JOBS_PER_RUN) return "still preparing"
+	const preparedCount = await prepareJobs(context, issue.send_date, jobLimit)
+	if (preparedCount === jobLimit) return "still preparing"
 
 	const window = getPersonalWindow(issue.send_date)
 	const jobs = await callRpc<PreparedJob[]>(supabase, "newsletter_job_pool", {
@@ -495,6 +502,7 @@ export interface KickstartResult {
 	sendDate: string
 	status: (typeof KICKSTART_STATUS)[keyof typeof KICKSTART_STATUS]
 	issueStatus: string | null
+	preparedNow: number
 }
 
 /**
@@ -509,17 +517,14 @@ export async function kickstartPreview(
 
 	const context: Context = { fetchImpl: fetch, ...input, config }
 	const { campaign, sendDate } = getNextPreviewIssue(context.now)
-	const deadline = Date.now() + SEND_BUDGET_MS
-	let prepared = JOBS_PER_RUN
-	while (prepared === JOBS_PER_RUN && Date.now() < deadline) {
-		prepared = await prepareJobs(context, sendDate)
-	}
-	if (prepared === JOBS_PER_RUN) {
+	const preparedNow = await prepareJobs(context, sendDate, KICKSTART_JOBS)
+	if (preparedNow === KICKSTART_JOBS) {
 		return {
 			campaign,
 			sendDate,
 			status: KICKSTART_STATUS.preparing,
 			issueStatus: null,
+			preparedNow,
 		}
 	}
 
@@ -531,17 +536,19 @@ export async function kickstartPreview(
 			sendDate,
 			status: KICKSTART_STATUS.stopped,
 			issueStatus: issue.status,
+			preparedNow,
 		}
 	}
 
 	if (issue.status === "building") {
-		const built = await buildIssue(context, issue)
+		const built = await buildIssue(context, issue, KICKSTART_JOBS)
 		if (built === "still preparing" || built === "still building") {
 			return {
 				campaign,
 				sendDate,
 				status: KICKSTART_STATUS.preparing,
 				issueStatus: issue.status,
+				preparedNow,
 			}
 		}
 		return {
@@ -549,6 +556,7 @@ export async function kickstartPreview(
 			sendDate,
 			status: KICKSTART_STATUS.previewSent,
 			issueStatus: built,
+			preparedNow,
 		}
 	}
 
@@ -574,5 +582,6 @@ export async function kickstartPreview(
 		sendDate,
 		status: KICKSTART_STATUS.previewSent,
 		issueStatus: issue.status,
+		preparedNow,
 	}
 }

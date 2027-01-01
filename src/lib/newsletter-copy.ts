@@ -26,8 +26,8 @@ export const NEWSLETTER_COPY = {
 	kickstartDescription:
 		"Builds the next Monday or Friday issue and emails the preview to the test inbox. Subscribers get nothing.",
 	kickstartButton: "Email me the preview",
-	kickstartWorking: "Building the preview…",
-	kickstartAgain: "Still reading jobs. Press the button again.",
+	kickstartWorking: "Reading jobs and building the preview…",
+	kickstartAgain: "Still reading jobs. Keep this page open.",
 	kickstartSent: "Preview sent. Check the test inbox.",
 	kickstartStopped: "This issue was stopped, so no preview was sent.",
 	kickstartError: "Could not start the preview. Please try again.",

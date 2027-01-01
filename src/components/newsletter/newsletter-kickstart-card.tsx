@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card"
 import { useIsAdmin } from "@/hooks/use-is-admin"
 import {
-	kickstartNewsletterPreview,
+	kickstartNewsletterPreviewUntilDone,
 	NEWSLETTER_KICKSTART_STATUS,
 	type NewsletterKickstartResult,
 } from "@/lib/newsletter"
@@ -34,12 +34,13 @@ export function NewsletterKickstartCard() {
 	const handleKickstart = async () => {
 		setIsWorking(true)
 		try {
-			const next = await kickstartNewsletterPreview()
-			setResult(next)
+			const next = await kickstartNewsletterPreviewUntilDone(setResult)
 			toast.success(RESULT_COPY[next.status])
 		} catch (error) {
 			console.error("Something went wrong starting a newsletter preview:", error)
-			toast.error(NEWSLETTER_COPY.kickstartError)
+			toast.error(
+				error instanceof Error ? error.message : NEWSLETTER_COPY.kickstartError,
+			)
 		} finally {
 			setIsWorking(false)
 		}

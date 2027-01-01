@@ -1,5 +1,6 @@
 import { EDGE_FUNCTIONS } from "@/lib/constants"
 import { invokeEdgeFunction } from "@/lib/edge-function"
+import { env } from "@/lib/env"
 import { supabase } from "@/lib/supabase"
 
 export const NEWSLETTER_STATUS = {
@@ -62,16 +63,50 @@ export interface NewsletterKickstartResult {
 	sendDate: string
 	status: NewsletterKickstartStatus
 	issueStatus: string | null
+	preparedNow: number
 }
+
+const KICKSTART_MAX_STEPS = 160
+
+async function readKickstartError(error: unknown): Promise<string> {
+	if (!(error instanceof Error)) return NEWSLETTER_FALLBACK_ERROR
+	const context = "context" in error ? error.context : null
+	if (!(context instanceof Response)) return error.message
+	const body = await context.json().catch(() => null) as {
+		error?: unknown
+	} | null
+	return typeof body?.error === "string" ? body.error : error.message
+}
+
+const NEWSLETTER_FALLBACK_ERROR = "Could not start the preview"
 
 /** Asks the server to email the next test preview. Admins only. */
 export async function kickstartNewsletterPreview(): Promise<NewsletterKickstartResult> {
-	const result = await invokeEdgeFunction<NewsletterKickstartResult>(
-		EDGE_FUNCTIONS.newsletterKickstart,
-		{},
-	)
-	if (!result.ok) throw new Error(result.message)
-	return result.data
+	const { data, error } =
+		await supabase.functions.invoke<NewsletterKickstartResult>(
+			EDGE_FUNCTIONS.newsletterKickstart,
+			{
+				body: {},
+				headers: { "X-Secret-Key": env.xsecretkey },
+			},
+		)
+	if (error || !data) {
+		console.error("Something went wrong starting a newsletter preview:", error)
+		throw new Error(await readKickstartError(error))
+	}
+	return data
+}
+
+/** Keeps asking until the preview is sent, or the job read is finished. */
+export async function kickstartNewsletterPreviewUntilDone(
+	onProgress: (result: NewsletterKickstartResult) => void,
+): Promise<NewsletterKickstartResult> {
+	for (let step = 0; step < KICKSTART_MAX_STEPS; step += 1) {
+		const result = await kickstartNewsletterPreview()
+		onProgress(result)
+		if (result.status !== NEWSLETTER_KICKSTART_STATUS.preparing) return result
+	}
+	throw new Error("Still reading jobs. Press the button again.")
 }
 
 export function subscribeToNewsletter(
