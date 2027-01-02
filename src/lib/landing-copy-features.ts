@@ -8,7 +8,7 @@ import {
 } from "@/lib/offer-copy"
 
 const JOBS_HERO = {
-	canadaMadeLabel: "For international grads applying right now",
+	canadaMadeLabel: "For new grads applying right now",
 	title: "Stop sending the same resume to every job.",
 	description:
 		"If callbacks have gone quiet, the posting isn't seeing your real experience. ApplyJet scores your resume against the job, rewrites the bullets that already happened, and tracks every apply.",
@@ -95,7 +95,7 @@ export function applyLandingFeatureFlags(copy: LandingCopy): LandingCopy {
 			...copy.experienceBullets,
 			title: "Generic bullets get filtered. Tailored bullets get read.",
 			description:
-				"Strong applications translate your real experience into the keywords, metrics, and impact a posting is scanning for—without inventing work you didn’t do.",
+				"Strong applications translate your real experience into the keywords and impact a posting is scanning for—without inventing work you didn’t do.",
 			jobContext: {
 				...copy.experienceBullets.jobContext,
 				company: "Northshore Pay · Fintech",
@@ -118,13 +118,14 @@ export function applyLandingFeatureFlags(copy: LandingCopy): LandingCopy {
 			],
 			tiers: copy.experienceBullets.tiers.map((tier) => ({
 				...tier,
-				subtitle: isRegionalMarketing(tier.subtitle)
-					? tier.key === "good"
-						? "Honest — but not written for this role"
-						: tier.key === "excellent"
-							? "Same experience — role-specific language"
-							: tier.subtitle
-					: tier.subtitle,
+				subtitle:
+					tier.key === "bad"
+						? "Hides the work you already did"
+						: isRegionalMarketing(tier.subtitle)
+							? tier.key === "good"
+								? "Honest — but not written for this role"
+								: "Same experience — role-specific language"
+							: tier.subtitle,
 				verdict: isRegionalMarketing(tier.verdict)
 					? tier.key === "bad"
 						? "Vague, missing keywords. Easy for an ATS to skip."
@@ -132,14 +133,27 @@ export function applyLandingFeatureFlags(copy: LandingCopy): LandingCopy {
 							? "Readable and true, but not mapped to this posting’s language."
 							: "Your real work, rewritten so employers and ATS can recognize the fit."
 					: tier.verdict,
-				takeaways: tier.takeaways.map((item) =>
-					isRegionalMarketing(item)
+				takeaways: tier.takeaways.map((item) => {
+					const withoutRegion = isRegionalMarketing(item)
 						? item
 								.replace(/Canadian posting/gi, "posting")
 								.replace(/Canadian /gi, "")
 								.replace(/any country, any company/gi, "any company")
-						: item,
-				),
+						: item
+					return withoutRegion
+						.replace(
+							/International work is invisible, not translated/i,
+							"The work is there, but the posting cannot see it",
+						)
+						.replace(
+							/International background stays true—just readable here/i,
+							"The same background stays true—just easier to read",
+						)
+						.replace(
+							/Could belong to any country, any company/i,
+							"Could belong to any company",
+						)
+				}),
 			})),
 			footerNote:
 				"ApplyJet reads your resume and the job description, then rewrites your experience bullets for that application. We don’t invent jobs you didn’t have—we help ATS systems and recruiters understand the ones you did.",

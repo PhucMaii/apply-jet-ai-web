@@ -5,7 +5,7 @@ import {
 	structuralScore,
 	type ExtractedKeyword,
 	type ParseabilityCheck,
-} from "@/lib/atsScoring"
+} from "@/lib/ats-keywords"
 import { MIN_JOB_KEYWORDS } from "@/lib/resume-score/config"
 import type { MatchReport, MatchSuggestion } from "@/types/resume-score"
 
@@ -113,14 +113,20 @@ export function scoreResumeMatch({
 	const formatChecks = scoreParseability(resumeText)
 	const totalWeight = jobKeywords.reduce((sum, { weight }) => sum + weight, 0)
 
-	const suggestions = [
-		...missingKeywords.map((keyword) =>
-			mapKeywordToSuggestion({ keyword, totalWeight }),
-		),
-		...formatChecks
-			.filter(({ passed }) => !passed)
-			.map(mapFailedCheckToSuggestion),
-	].sort((left, right) => right.points - left.points)
+	const keywordSuggestions = missingKeywords
+		.slice()
+		.sort((left, right) => {
+			if (left.isRequired !== right.isRequired) {
+				return left.isRequired ? -1 : 1
+			}
+			return right.weight - left.weight
+		})
+		.map((keyword) => mapKeywordToSuggestion({ keyword, totalWeight }))
+	const formatSuggestions = formatChecks
+		.filter(({ passed }) => !passed)
+		.map(mapFailedCheckToSuggestion)
+		.sort((left, right) => right.points - left.points)
+	const suggestions = [...keywordSuggestions, ...formatSuggestions]
 
 	const score =
 		subscore * KEYWORD_SHARE + structuralScore(formatChecks) * FORMAT_SHARE

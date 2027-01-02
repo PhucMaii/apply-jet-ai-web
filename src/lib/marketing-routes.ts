@@ -4,6 +4,7 @@ export const MARKETING_ROUTE_PATHS = [
 	ROUTES.home,
 	ROUTES.adsLanding,
 	ROUTES.resumeScore,
+	ROUTES.score,
 	ROUTES.login,
 	ROUTES.signup,
 	ROUTES.support,

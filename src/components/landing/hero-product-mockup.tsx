@@ -1,11 +1,12 @@
 import { motion, useReducedMotion } from "framer-motion"
 import { Check, Plus, Sparkles } from "lucide-react"
 import { ScoreRing } from "@/components/ui/score-ring"
+import { HERO_JOB_EXAMPLE, HERO_REWRITE_EXAMPLE } from "@/lib/landing-examples"
 import { LANDING_EASE_OUT } from "@/lib/landing-motion"
 import { cn } from "@/lib/utils"
 
 const MOCK_JOB = {
-	title: "Senior Frontend Engineer",
+	title: HERO_JOB_EXAMPLE.title,
 	company: "Lumen Health",
 	location: "Remote · US & Canada",
 	scoreBefore: 61,
@@ -22,12 +23,10 @@ const MOCK_KEYWORDS = [
 ] as const
 
 const MOCK_REWRITE = {
-	role: "Frontend Engineer · Northwind",
-	before:
-		"Worked on the patient portal UI and fixed bugs reported by the support team.",
-	after:
-		"Rebuilt the patient portal in React + TypeScript on a shared design system, lifting accessibility to WCAG AA and cutting UI bug reports 42%.",
-	highlights: ["React + TypeScript", "design system", "accessibility"],
+	role: HERO_REWRITE_EXAMPLE.role,
+	before: HERO_REWRITE_EXAMPLE.before,
+	after: HERO_REWRITE_EXAMPLE.after,
+	highlights: ["React", "TypeScript"],
 } as const
 
 function HighlightedSentence({

@@ -28,6 +28,7 @@ export const ROUTES = {
 	support: "/support",
 	adsLanding: "/lp/ads",
 	resumeScore: "/resume-score",
+	score: "/score",
 	newsletterUnsubscribe: "/newsletter/unsubscribe",
 	newsletterConfirm: "/newsletter/confirm",
 	newsletterStop: "/newsletter/stop",

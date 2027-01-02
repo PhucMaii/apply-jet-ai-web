@@ -64,6 +64,7 @@ export function AppRoutes() {
 			<Route path={ROUTES.home} element={<HomePage />} />
 			<Route path={ROUTES.adsLanding} element={<AdsLandingPage />} />
 			<Route path={ROUTES.resumeScore} element={<ResumeScorePage />} />
+			<Route path={ROUTES.score} element={<ResumeScorePage />} />
 			<Route path={ROUTES.login} element={<LoginPage />} />
 			<Route path={ROUTES.signup} element={<SignupPage />} />
 			<Route path={ROUTES.authCallback} element={<AuthCallbackPage />} />

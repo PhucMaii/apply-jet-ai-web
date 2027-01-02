@@ -4,6 +4,7 @@ import { ArrowRight, Check, FileText, Link2, Sparkles } from "lucide-react"
 import { LandingSectionHeading } from "@/components/landing/landing-section-heading"
 import { ScoreRing } from "@/components/ui/score-ring"
 import { useLandingCopy } from "@/context/landing-copy-context"
+import { HOW_IT_WORKS_REWRITE_EXAMPLE } from "@/lib/landing-examples"
 import { LANDING_EASE_OUT, landingRevealViewport } from "@/lib/landing-motion"
 import { LANDING_SECTION_ID } from "@/lib/landing/landing-section"
 import { cn } from "@/lib/utils"
@@ -24,9 +25,8 @@ const MOCK_JOB_KEYWORDS = [
 ] as const
 
 const MOCK_TAILORED = {
-	before: "Ran reports for the product team each week.",
-	after:
-		"Built weekly SQL product-analytics reports that guided 3 roadmap bets and 12 A/B tests.",
+	before: HOW_IT_WORKS_REWRITE_EXAMPLE.before,
+	after: HOW_IT_WORKS_REWRITE_EXAMPLE.after,
 	scoreBefore: 58,
 	scoreAfter: 86,
 } as const

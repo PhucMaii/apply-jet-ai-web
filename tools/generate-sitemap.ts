@@ -37,6 +37,7 @@ const OUTPUT_DIR = path.resolve(
 const STATIC_PATHS = [
 	ROUTES.home,
 	ROUTES.resumeScore,
+	ROUTES.score,
 	ROUTES.jobs,
 	ROUTES.blog,
 	ROUTES.support,

@@ -185,7 +185,7 @@ export const LANDING_COPY = {
 			"That line isn’t a verdict on your skills. It’s often an ATS and recruiter shortcut. Strong applications don’t invent a Canadian past—they translate international education and work into the keywords, metrics, and impact a Canadian posting is actually scanning for.",
 		jobContext: {
 			label: "The job you're applying to",
-			role: "Full Stack Developer",
+			role: "Junior Developer",
 			company: "Northshore Pay · Fintech · Toronto",
 			snippet:
 				"Looking for someone with React, Node.js, and PostgreSQL experience. You’ll ship features with product and design, keep production reliable, and communicate clearly with a Canadian team.",
@@ -253,13 +253,13 @@ export const LANDING_COPY = {
 				verdict:
 					"Your real work, rewritten so a Canadian employer and ATS can recognize the fit.",
 				bullets: [
-					"Shipped React + Node.js dashboard features for 12K daily users; cut API latency 40% via query caching and connection pooling",
-					"Worked cross-functionally with product and design—delivered 6 major features ahead of quarterly roadmap",
-					"Hardened REST endpoints for production reliability; reduced incidents 30% quarter-over-quarter",
+					"Built React and Node.js features for the customer dashboard",
+					"Worked with product and design on new features",
+					"Improved slow database queries and kept production reliable",
 				],
 				takeaways: [
 					"Keywords from the Canadian posting, used honestly",
-					"Metrics on users, latency, delivery, and reliability",
+					"The same work, written in the posting’s language",
 					"International background stays true—just readable here",
 				],
 				isGenerated: true,
