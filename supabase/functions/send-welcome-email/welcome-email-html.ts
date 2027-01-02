@@ -5,7 +5,7 @@ export function buildWelcomeEmailHtml(options: {
 }): string {
   const name = options.displayName?.trim() || "there"
   const paragraph =
-    "padding:12px 28px 0;font-size:16px;line-height:1.7;color:#4b5563;"
+    "padding:14px 36px 0;font-size:16px;line-height:1.7;color:#4b5563;"
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -14,18 +14,21 @@ export function buildWelcomeEmailHtml(options: {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Welcome to ApplyJet AI</title>
   </head>
-  <body style="margin:0;padding:0;background:#f6f5f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1a1a2e;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f5f2;padding:32px 16px;">
+  <body style="margin:0;padding:0;background:#f4f3ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1a1a2e;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f3ef;padding:32px 16px;">
       <tr>
         <td align="center">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #e8e4dc;border-radius:16px;overflow:hidden;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:680px;background:#ffffff;border:1px solid #e4e1d8;border-radius:18px;overflow:hidden;">
             <tr>
-              <td style="padding:32px 28px 12px;font-size:14px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#5b6cff;">
+              <td style="height:6px;background:#4f46e5;font-size:0;line-height:0;">&nbsp;</td>
+            </tr>
+            <tr>
+              <td style="padding:32px 36px 8px;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#4f46e5;">
                 ApplyJet AI
               </td>
             </tr>
             <tr>
-              <td style="padding:8px 28px 0;font-size:28px;line-height:1.25;font-weight:600;">
+              <td style="padding:8px 36px 0;font-size:30px;line-height:1.25;font-weight:700;">
                 Welcome, ${escapeHtml(name)}
               </td>
             </tr>
@@ -55,20 +58,20 @@ export function buildWelcomeEmailHtml(options: {
               </td>
             </tr>
             <tr>
-              <td style="padding:28px;">
-                <a href="https://applyjetai.com/login" style="display:inline-block;background:#5b6cff;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:12px 20px;border-radius:10px;">
+              <td style="padding:28px 36px;">
+                <a href="https://applyjetai.com/login" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;padding:14px 22px;border-radius:12px;">
                   Start tailoring
                 </a>
               </td>
             </tr>
             <tr>
-              <td style="padding:0 28px 8px;font-size:15px;line-height:1.6;color:#1a1a2e;font-weight:500;">
+              <td style="padding:0 36px 8px;font-size:15px;line-height:1.6;color:#1a1a2e;font-weight:500;">
                 With gratitude,<br />
                 The ApplyJet team
               </td>
             </tr>
             <tr>
-              <td style="padding:16px 28px 28px;font-size:13px;line-height:1.5;color:#9ca3af;">
+              <td style="padding:16px 36px 32px;font-size:13px;line-height:1.5;color:#5c5c6b;">
                 This email was sent to ${escapeHtml(options.email)}.
               </td>
             </tr>

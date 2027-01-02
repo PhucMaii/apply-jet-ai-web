@@ -306,6 +306,19 @@ Deno.test("job data is escaped, and the brackets are printed as written", () => 
 	)
 })
 
+Deno.test("email layout is wider and jobs are easy to open", () => {
+	const jobs = makeJobs(5, { skills: ["Python", "SQL"] })
+	const monday = render(
+		getContent(buildContent(CAMPAIGN.monday, makeReader(), jobs, MONDAY)),
+	)
+	assert.ok(monday.html.includes("max-width:680px"))
+	assert.equal(monday.html.includes("max-width:600px"), false)
+	assert.ok(monday.html.includes("See the job"))
+	assert.ok(monday.html.includes("border-radius:14px"))
+	assert.ok(monday.html.includes("Are these the right jobs for you?") ||
+		monday.html.includes("Want jobs picked for you instead?"))
+})
+
 // When things happen
 
 Deno.test("8:00 a.m. in Vancouver is the sending time in January and July", () => {

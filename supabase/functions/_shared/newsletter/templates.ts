@@ -22,13 +22,15 @@ const COLOR = {
 	ink: "#1a1a2e",
 	muted: "#5c5c6b",
 	primary: "#4f46e5",
-	background: "#fafaf8",
-	border: "#e8e6e1",
-	highlight: "#f3f0e8",
+	background: "#f4f3ef",
+	border: "#e4e1d8",
+	highlight: "#f4f1ff",
 	card: "#ffffff",
+	chip: "#f7f6f2",
 } as const
 const FONT =
 	"-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+const EMAIL_WIDTH_PX = 680
 const DEFAULT_FIRST_NAME = "there"
 const MAX_SKILLS_IN_MOVE = 2
 
@@ -422,34 +424,51 @@ function draftEmail(input: RenderInput): Draft {
 }
 
 const LINK_STYLE = `color:${COLOR.primary};font-weight:600;text-decoration:underline;`
+const CHIP_STYLE =
+	`display:inline-block;margin:8px 8px 0 0;padding:10px 14px;border:1px solid ${COLOR.border};border-radius:999px;background:${COLOR.card};color:${COLOR.ink};font-size:14px;font-weight:600;line-height:1.2;text-decoration:none;`
 
 function linkHtml({ label, url }: Link): string {
 	return `<a href="${escapeHtml(url)}" style="${LINK_STYLE}">${escapeHtml(label)}</a>`
 }
 
+function chipHtml({ label, url }: Link): string {
+	return `<a href="${escapeHtml(url)}" style="${CHIP_STYLE}">${escapeHtml(label)}</a>`
+}
+
+function jobCardHtml(block: Extract<Block, { type: "job" }>): string {
+	const [meta, ...details] = block.lines
+	const card = block.isBest
+		? `background:${COLOR.highlight};border:1px solid #d9d4ff;`
+		: `background:${COLOR.card};border:1px solid ${COLOR.border};`
+	const detailHtml = details
+		.map((line) =>
+			`<div style="margin-top:4px;font-size:14px;line-height:1.5;color:${COLOR.muted};">${escapeHtml(line)}</div>`
+		)
+		.join("")
+	return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 12px;"><tr><td style="${card}border-radius:14px;padding:18px 20px;">
+<div style="font-size:18px;line-height:1.35;font-weight:700;color:${COLOR.ink};">${escapeHtml(block.title)}</div>
+${meta ? `<div style="margin-top:6px;font-size:14px;line-height:1.5;color:${COLOR.muted};">${escapeHtml(meta)}</div>` : ""}
+${detailHtml}
+<div style="margin-top:14px;"><a href="${escapeHtml(block.url)}" style="display:inline-block;padding:10px 14px;border-radius:10px;background:${COLOR.primary};color:${COLOR.card};font-size:14px;font-weight:600;line-height:1.2;text-decoration:none;">${escapeHtml(COPY.seeJob)}</a></div>
+</td></tr></table>`
+}
+
 function blockToHtml(block: Block): string {
 	switch (block.type) {
 		case "text":
-			return `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${COLOR.ink};">${block.lines.map(escapeHtml).join("<br>")}</p>`
+			return `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:${COLOR.ink};">${block.lines.map(escapeHtml).join("<br>")}</p>`
 		case "heading":
-			return `<h2 style="margin:28px 0 12px;font-size:13px;line-height:1.4;letter-spacing:.06em;color:${COLOR.muted};font-weight:700;">${escapeHtml(block.text)}</h2>`
+			return `<h2 style="margin:32px 0 14px;font-size:12px;line-height:1.4;letter-spacing:.08em;text-transform:uppercase;color:${COLOR.primary};font-weight:700;">${escapeHtml(block.text)}</h2>`
 		case "highlight":
-			return `<div style="background:${COLOR.highlight};border-radius:12px;padding:20px;margin:0 0 20px;"><div style="font-size:28px;line-height:1.2;font-weight:700;color:${COLOR.ink};">${escapeHtml(block.title)}</div><div style="margin-top:6px;font-size:16px;line-height:1.5;color:${COLOR.ink};">${escapeHtml(block.detail)}</div></div>`
+			return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 20px;"><tr><td style="background:${COLOR.highlight};border:1px solid #d9d4ff;border-radius:14px;padding:22px 20px;"><div style="font-size:28px;line-height:1.2;font-weight:700;color:${COLOR.ink};">${escapeHtml(block.title)}</div><div style="margin-top:8px;font-size:16px;line-height:1.5;color:${COLOR.ink};">${escapeHtml(block.detail)}</div></td></tr></table>`
 		case "quote":
-			return `<div style="border-left:3px solid ${COLOR.primary};padding:4px 0 4px 14px;margin:0 0 16px;font-size:16px;line-height:1.6;color:${COLOR.ink};">${escapeHtml(block.text)}</div>`
-		case "job": {
-			const box = block.isBest
-				? `background:${COLOR.highlight};border-radius:12px;padding:18px;margin:0 0 8px;`
-				: `padding:16px 0;border-top:1px solid ${COLOR.border};`
-			const lines = block.lines
-				.map((line) => `<div>${escapeHtml(line)}</div>`)
-				.join("")
-			return `<div style="${box}font-size:15px;line-height:1.6;color:${COLOR.muted};"><div style="font-size:17px;line-height:1.4;font-weight:600;color:${COLOR.ink};">${escapeHtml(block.title)}</div>${lines}<div style="margin-top:6px;">${linkHtml({ label: COPY.seeJob, url: block.url })}</div></div>`
-		}
+			return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 16px;"><tr><td style="border-left:4px solid ${COLOR.primary};background:${COLOR.chip};border-radius:0 12px 12px 0;padding:14px 16px;font-size:16px;line-height:1.6;color:${COLOR.ink};">${escapeHtml(block.text)}</td></tr></table>`
+		case "job":
+			return jobCardHtml(block)
 		case "button":
-			return `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 28px;"><tr><td style="background:${COLOR.primary};border-radius:10px;"><a href="${escapeHtml(block.link.url)}" style="display:inline-block;padding:14px 22px;font-size:16px;font-weight:600;color:${COLOR.card};text-decoration:none;">${escapeHtml(block.link.label)}</a></td></tr></table>`
+			return `<table role="presentation" cellspacing="0" cellpadding="0" class="email-button" style="margin:12px 0 28px;"><tr><td style="background:${COLOR.primary};border-radius:12px;"><a href="${escapeHtml(block.link.url)}" style="display:inline-block;padding:15px 24px;font-size:16px;font-weight:700;line-height:1.2;color:${COLOR.card};text-decoration:none;">${escapeHtml(block.link.label)}</a></td></tr></table>`
 		case "question":
-			return `<div style="border-top:1px solid ${COLOR.border};margin-top:8px;padding-top:18px;font-size:15px;line-height:1.9;color:${COLOR.ink};">${escapeHtml(block.text)}<br>${block.links.map(linkHtml).join(" &nbsp;|&nbsp; ")}</div>`
+			return `<div style="border-top:1px solid ${COLOR.border};margin-top:12px;padding-top:20px;font-size:16px;line-height:1.5;color:${COLOR.ink};"><div>${escapeHtml(block.text)}</div><div>${block.links.map(chipHtml).join("")}</div></div>`
 	}
 }
 
@@ -475,7 +494,7 @@ function blockToText(block: Block): string {
 	}
 }
 
-/** The shared frame: one 600px column that also fits a phone. */
+/** The shared frame: a 680px column that still fits a phone. */
 export function wrapHtml(
 	subject: string,
 	preview: string,
@@ -484,15 +503,31 @@ export function wrapHtml(
 ): string {
 	return `<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)}</title></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(subject)}</title>
+<style>
+@media only screen and (max-width:720px) {
+  .email-shell { padding:16px 10px !important; }
+  .email-card { padding:24px 18px !important; }
+  .email-button, .email-button td, .email-button a { width:100% !important; }
+  .email-button a { box-sizing:border-box; text-align:center; }
+}
+</style>
+</head>
 <body style="margin:0;background:${COLOR.background};font-family:${FONT};">
 <div style="display:none;max-height:0;overflow:hidden;">${escapeHtml(preview)}</div>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:${COLOR.card};border:1px solid ${COLOR.border};border-radius:14px;"><tr><td style="padding:28px 24px;text-align:left;">
-<div style="font-size:15px;font-weight:700;color:${COLOR.primary};margin:0 0 20px;">ApplyJet AI</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td class="email-shell" align="center" style="padding:32px 16px;">
+<!--[if mso]><table role="presentation" width="${EMAIL_WIDTH_PX}" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:${EMAIL_WIDTH_PX}px;background:${COLOR.card};border:1px solid ${COLOR.border};border-radius:18px;">
+<tr><td style="height:6px;background:${COLOR.primary};border-radius:18px 18px 0 0;font-size:0;line-height:0;">&nbsp;</td></tr>
+<tr><td class="email-card" style="padding:32px 36px 28px;text-align:left;">
+<div style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${COLOR.primary};margin:0 0 22px;">ApplyJet AI</div>
 ${bodyHtml}
-<div style="border-top:1px solid ${COLOR.border};margin-top:28px;padding-top:18px;font-size:13px;line-height:1.5;color:${COLOR.muted};">${footerHtml}</div>
+<div style="border-top:1px solid ${COLOR.border};margin-top:32px;padding-top:18px;font-size:13px;line-height:1.55;color:${COLOR.muted};">${footerHtml}</div>
 </td></tr></table>
+<!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table>
 </body>
 </html>`
@@ -551,7 +586,7 @@ export function renderActionEmail(input: ActionEmailInput): RenderedEmail {
 		html: wrapHtml(
 			subject,
 			preview,
-			blockToHtml({ type: "button", link }) + bodyHtml,
+			bodyHtml + blockToHtml({ type: "button", link }),
 			escapeHtml(`ApplyJet AI, ${mailingAddress}`),
 		),
 		text: `${link.label}: ${link.url}\n\n${bodyText}\n\nApplyJet AI, ${mailingAddress}`,
